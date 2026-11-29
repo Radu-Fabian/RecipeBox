@@ -1,0 +1,53 @@
+@{
+    ViewBag.Title = "Evenimente";
+}
+
+<h2 class="text-center">Afișare evenimente</h2>
+<br />
+
+<div class="d-flex justify-content-center">
+
+    @* TODO (exercițiul 10): se configurează linkul către lista categoriilor *@
+    <a class="btn btn-outline-success" href="#">Afișare categorii</a>
+    <br />
+    <a class="btn btn-outline-success" href="/Events/New">Adaugă eveniment</a>
+    <br />
+
+</div>
+
+<br />
+
+@*
+TODO (exercițiul 10): după ce EventsController.Index trimite evenimentele prin ViewBag,
+se decomentează secvența de mai jos și se completează locurile marcate cu ???
+
+@foreach (???)
+{
+    <div class="card">
+
+        <div class="card-body">
+
+            <h3 class="card-title alert-success py-3 px-3 rounded-2">Se afișează titlul evenimentului</h3>
+
+            <div class="card-text">Se afișează descrierea evenimentului</div>
+
+            <div class="d-flex justify-content-between flex-row mt-5">
+
+                <div><i class="bi bi-globe"></i> Se afișează denumirea categoriei</div>
+
+                <div><i class="bi bi-geo-alt"></i> Se afișează locația</div>
+
+                <a class="btn btn-success" href="/Events/Show/???">Afișare eveniment</a>
+
+                <span class="alert-success px-1 align-content-center">Se afișează data la care are loc evenimentul</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <br />
+    <br />
+}
+*@

@@ -1,0 +1,50 @@
+@{
+    ViewBag.Title = "Adăugare eveniment";
+}
+
+<h2>Adăugare eveniment</h2>
+<br />
+
+<form method="post" action="/Events/New">
+
+    <label>Titlul evenimentului</label>
+    <input type="text" name="Title" />
+    <br />
+    <br />
+
+    <label>Descrierea evenimentului</label>
+    <textarea name="Description"></textarea>
+    <br />
+    <br />
+
+    <label>Data și ora</label>
+    <input type="datetime-local" name="Date" />
+    <br />
+    <br />
+
+    <label>Locația</label>
+    <input type="text" name="Location" />
+    <br />
+    <br />
+
+    <label>Selectați categoria</label>
+
+    @*
+    Proprietatea name primește valoarea CategoryId, și anume id-ul categoriei, fiind atributul care
+    se trimite către Controller prin POST
+    Proprietatea value conține id-ul categoriei, iar în dropdown se afișează numele categoriei
+    *@
+
+    <select name="CategoryId">
+
+        @foreach (var item in ViewBag.Categories)
+        {
+            <option value="@item.Id">@item.CategoryName</option>
+        }
+
+    </select>
+    <br />
+    <br />
+    <button class="btn btn-success" type="submit">Adaugă evenimentul</button>
+
+</form>

@@ -1,0 +1,50 @@
+@{
+    ViewBag.Title = "Editare eveniment";
+}
+
+<h2>Editare eveniment</h2>
+<br />
+
+<form method="post" action="/Events/Edit/@ViewBag.Event.Id">
+
+    <label>Titlul evenimentului</label>
+    <input type="text" name="Title" value="@ViewBag.Event.Title" />
+    <br /><br />
+
+    <label>Descrierea evenimentului</label>
+    <textarea name="Description">@ViewBag.Event.Description</textarea>
+    <br /><br />
+
+    <label>Data și ora</label>
+    <input type="datetime-local" name="Date" value="@ViewBag.Event.Date.ToString("yyyy-MM-ddTHH:mm")" />
+    <br /><br />
+
+    <label>Locația</label>
+    <input type="text" name="Location" value="@ViewBag.Event.Location" />
+    <br /><br />
+
+    <label>Selectați categoria</label>
+
+    <select name="CategoryId">
+
+        @foreach (var category in ViewBag.Categories)
+        {
+            if (category.Id == ViewBag.Category.Id)
+            {
+                <option selected="selected" value="@category.Id">@category.CategoryName</option>
+            }
+            else
+            {
+                <option value="@category.Id">
+                    @category.CategoryName
+                </option>
+            }
+        }
+
+    </select>
+
+    <br /><br />
+
+    <button class="btn btn-success" type="submit">Modifică evenimentul</button>
+
+</form>
