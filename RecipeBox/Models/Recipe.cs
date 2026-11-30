@@ -7,7 +7,7 @@ public class Recipe
     public int Id { get; set; }
 
     [StringLength(450, ErrorMessage = "Max text length is 450 characters.")]
-    public string UserId { get; set; }
+    public string UserId { get; set; } = string.Empty;
     
     [StringLength(450, ErrorMessage = "Max text length is 450 characters.")]
     public string Title { get; set; } = string.Empty;
@@ -21,6 +21,7 @@ public class Recipe
     
     public int Servings { get; set; }
     
+    [StringLength(450, ErrorMessage = "Max text length is 450 characters.")]
     public string? ImageUrl { get; set; }
     
     public DateTime CreatedAt { get; set; }
