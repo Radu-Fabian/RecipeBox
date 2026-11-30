@@ -17,7 +17,7 @@ public class Comment
     public Recipe? Recipe { get; set; }
 
     // FK to ApplicationUser
-    [StringLength(100, ErrorMessage = "Max text length is 100 characters.")]
+    [StringLength(450, ErrorMessage = "Max text length is 450 characters.")]
     public string UserId { get; set; } = string.Empty;
     public ApplicationUser? User { get; set; }
 }
