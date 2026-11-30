@@ -1,0 +1,128 @@
+@model RecipeBox.Models.UserProfileViewModel
+@{
+    ViewData["Title"] = string.IsNullOrWhiteSpace(Model.FullName) ? "User Profile" : $"{Model.FullName}'s Profile";
+}
+
+<div class="container py-4">
+    <!-- Profile Header Card -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <div class="row align-items-center g-4">
+                <div class="col-auto">
+                    @if (!string.IsNullOrWhiteSpace(Model.ProfileImageUrl))
+                    {
+                        <img src="@Model.ProfileImageUrl"
+                             alt="@Model.FullName profile picture"
+                             class="profile-avatar rounded-circle border" />
+                    }
+                    else
+                    {
+                        <div class="profile-avatar profile-avatar-fallback rounded-circle d-flex align-items-center justify-content-center"
+                             aria-label="Profile initials">
+                            <span>@Model.Initials</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="col">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <h1 class="h3 mb-0">
+                            @(string.IsNullOrWhiteSpace(Model.FullName) ? "Unnamed User" : Model.FullName)
+                        </h1>
+                        @if (Model.IsOwnProfile)
+                        {
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">My Profile</span>
+                        }
+                    </div>
+
+                    <div class="row row-cols-auto g-3 text-muted small mb-3">
+                        <div class="col">
+                            <span class="fw-semibold text-dark">First Name:</span>
+                            @(string.IsNullOrWhiteSpace(Model.FirstName) ? "—" : Model.FirstName)
+                        </div>
+                        <div class="col">
+                            <span class="fw-semibold text-dark">Last Name:</span>
+                            @(string.IsNullOrWhiteSpace(Model.LastName) ? "—" : Model.LastName)
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-3">
+                        <span class="badge rounded-pill text-bg-light border px-3 py-2">
+                            <strong>@Model.PostedRecipes.Count</strong> Posted Recipes
+                        </span>
+                        <span class="badge rounded-pill text-bg-light border px-3 py-2">
+                            <strong>@Model.SavedRecipesCount</strong> Saved Recipes
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+
+            <!-- About Section -->
+            <div>
+                <h2 class="h6 text-uppercase text-muted fw-semibold mb-2">About</h2>
+                @if (!string.IsNullOrWhiteSpace(Model.About))
+                {
+                    <p class="mb-0 profile-about-text">@Model.About</p>
+                }
+                else
+                {
+                    <p class="text-muted fst-italic mb-0">
+                        @(Model.IsOwnProfile
+                            ? "You haven't added an about section yet."
+                            : "This user hasn't added an about section yet.")
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Extensible Profile Sections Tabs -->
+    <ul class="nav nav-tabs mb-4" id="profileTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active"
+                    id="posted-recipes-tab"
+                    data-bs-toggle="tab"
+                    data-bs-target="#posted-recipes-pane"
+                    type="button"
+                    role="tab"
+                    aria-controls="posted-recipes-pane"
+                    aria-selected="true">
+                Posted Recipes
+                <span class="badge rounded-pill text-bg-secondary ms-1">@Model.PostedRecipes.Count</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link"
+                    id="saved-recipes-tab"
+                    data-bs-toggle="tab"
+                    data-bs-target="#saved-recipes-pane"
+                    type="button"
+                    role="tab"
+                    aria-controls="saved-recipes-pane"
+                    aria-selected="false">
+                Saved Recipes
+                <span class="badge rounded-pill text-bg-secondary ms-1">@Model.SavedRecipesCount</span>
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="profileTabsContent">
+        <div class="tab-pane fade show active"
+             id="posted-recipes-pane"
+             role="tabpanel"
+             aria-labelledby="posted-recipes-tab"
+             tabindex="0">
+            <partial name="_PostedRecipesSection" model="Model" />
+        </div>
+
+        <div class="tab-pane fade"
+             id="saved-recipes-pane"
+             role="tabpanel"
+             aria-labelledby="saved-recipes-tab"
+             tabindex="0">
+            <partial name="_SavedRecipesSection" model="Model" />
+        </div>
+    </div>
+</div>
