@@ -1,23 +1,82 @@
+@model IReadOnlyList<CategoryListItemViewModel>
 @{
-    ViewBag.Title = "Lista categoriilor";
+    ViewData["Title"] = "Manage Categories";
 }
 
-<h2>@ViewBag.Title</h2>
-<br />
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Manage Categories</h1>
+            <p class="text-muted mb-0">Create, rename, and remove recipe categories available across RecipeBox.</p>
+        </div>
+        <a asp-controller="Categories" asp-action="Create" class="btn btn-primary">
+            + New Category
+        </a>
+    </div>
 
-<a href="/Events/Index">Înapoi la evenimente</a>
-<br />
-<br />
+    @if (TempData["StatusMessage"] is string statusMessage && !string.IsNullOrWhiteSpace(statusMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @statusMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
 
-@foreach (var category in ViewBag.Categories)
-{
-    <p>@category.CategoryName</p>
-    <a class="btn alert-success" href="/Categories/Show/@category.Id">Afișare categorie</a>
-    <a class="btn alert-success" href="/Categories/Edit/@category.Id">Editare categorie</a>
-    <br />
-    <hr />
-    <br />
-}
-<br />
-<a class="btn btn-success" href="/Categories/New">Adaugă o categorie nouă</a>
-<br />
+    @if (Model.Count == 0)
+    {
+        <div class="card shadow-sm border-0 bg-light">
+            <div class="card-body text-center py-5">
+                <h2 class="h5 mb-2">No Categories Found</h2>
+                <p class="text-muted mb-3">Create your first recipe category to get started.</p>
+                <a asp-controller="Categories" asp-action="Create" class="btn btn-primary">
+                    Create Category
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col" class="ps-4">Category Name</th>
+                            <th scope="col">Recipes</th>
+                            <th scope="col" class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var category in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-medium">@category.Name</td>
+                                <td>
+                                    <span class="badge rounded-pill text-bg-light border">
+                                        @category.RecipeCount @(category.RecipeCount == 1 ? "recipe" : "recipes")
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-inline-flex gap-2">
+                                        <a asp-controller="Categories"
+                                           asp-action="Edit"
+                                           asp-route-id="@category.Id"
+                                           class="btn btn-sm btn-outline-secondary">
+                                            Edit
+                                        </a>
+                                        <a asp-controller="Categories"
+                                           asp-action="Delete"
+                                           asp-route-id="@category.Id"
+                                           class="btn btn-sm btn-outline-danger">
+                                            Delete
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
