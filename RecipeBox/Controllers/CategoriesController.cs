@@ -1,119 +1,214 @@
-using RecipeBox.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using RecipeBox.Data;
+using RecipeBox.Models;
 
 namespace RecipeBox.Controllers;
 
+[Authorize(Roles = Roles.Admin)]
 public class CategoriesController : Controller
 {
-    private readonly ApplicationDbContext db;
+    private readonly ApplicationDbContext _db;
 
-    public CategoriesController(ApplicationDbContext context)
+    public CategoriesController(ApplicationDbContext db)
     {
-        db = context;
+        _db = db;
     }
 
-    // Exercițiul 10 – de analizat: CategoriesController este complet, nu se completează nimic.
-    // După adăugarea proprietății DbSet<Category> în ApplicationDbContext (exercițiul 6),
-    // se decomentează metodele de mai jos și se analizează codul
-
-    /*
-
-    public IActionResult Index()
+    [HttpGet]
+    public async Task<IActionResult> Index()
     {
-        var categories = from category in db.Categories
-                         orderby category.CategoryName
-                         select category;
+        var categories = await _db.Categories
+            .AsNoTracking()
+            .OrderBy(c => c.Name)
+            .Select(c => new CategoryListItemViewModel
+            {
+                Id = c.Id,
+                Name = c.Name,
+                RecipeCount = c.Recipes.Count
+            })
+            .ToListAsync();
 
-        ViewBag.Categories = categories;
-        return View();
+        return View(categories);
     }
 
-    public IActionResult Show(int id)
+    [HttpGet]
+    public IActionResult Create()
     {
-        Category? category = db.Categories.Find(id);
-
-        if (category is null)
-        {
-            return NotFound();
-        }
-
-        ViewBag.Category = category;
-        return View();
-    }
-
-    public IActionResult New()
-    {
-        return View();
+        return View(new CategoryFormViewModel());
     }
 
     [HttpPost]
-    public IActionResult New(Category cat)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(CategoryFormViewModel model)
     {
-        try
-        {
-            db.Categories.Add(cat);
-            db.SaveChanges();
-            return RedirectToAction("Index");
-        }
-        catch (Exception)
-        {
-            return View();
-        }
-    }
+        var trimmedName = model.Name?.Trim() ?? string.Empty;
+        model.Name = trimmedName;
 
-    public IActionResult Edit(int id)
-    {
-        Category? category = db.Categories.Find(id);
-
-        if (category is null)
+        if (string.IsNullOrWhiteSpace(trimmedName) && ModelState.IsValid)
         {
-            return NotFound();
+            ModelState.AddModelError(nameof(model.Name), "Category name is required.");
         }
 
-        ViewBag.Category = category;
-        return View();
-    }
-
-    [HttpPost]
-    public IActionResult Edit(int id, Category requestCategory)
-    {
-        Category? category = db.Categories.Find(id);
-
-        if (category is null)
+        if (!ModelState.IsValid)
         {
-            return NotFound();
+            return View(model);
         }
+
+        var normalizedName = trimmedName.ToLower();
+        var duplicateExists = await _db.Categories
+            .AnyAsync(c => c.Name.ToLower() == normalizedName);
+
+        if (duplicateExists)
+        {
+            ModelState.AddModelError(nameof(model.Name), "A category with this name already exists.");
+            return View(model);
+        }
+
+        var category = new Category
+        {
+            Name = trimmedName
+        };
+
+        _db.Categories.Add(category);
 
         try
         {
-            category.CategoryName = requestCategory.CategoryName;
-            db.SaveChanges();
-            return RedirectToAction("Index");
+            await _db.SaveChangesAsync();
         }
-        catch (Exception)
+        catch (DbUpdateException)
         {
-            ViewBag.Category = category;
-            return View();
+            ModelState.AddModelError(nameof(model.Name), "A category with this name already exists.");
+            return View(model);
         }
+
+        TempData["StatusMessage"] = $"Category \"{category.Name}\" was created.";
+        return RedirectToAction(nameof(Index));
     }
 
-    // La ștergerea unei categorii se șterg automat și toate evenimentele
-    // din categoria respectivă (cheia externă CategoryId are ON DELETE CASCADE)
-    [HttpPost]
-    public IActionResult Delete(int id)
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
     {
-        Category? category = db.Categories.Find(id);
+        var category = await _db.Categories
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == id);
 
         if (category is null)
         {
             return NotFound();
         }
 
-        db.Categories.Remove(category);
-        db.SaveChanges();
-        return RedirectToAction("Index");
+        var model = new CategoryFormViewModel
+        {
+            Id = category.Id,
+            Name = category.Name
+        };
+
+        return View(model);
     }
 
-    */
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, CategoryFormViewModel model)
+    {
+        if (id != model.Id)
+        {
+            return BadRequest();
+        }
+
+        var trimmedName = model.Name?.Trim() ?? string.Empty;
+        model.Name = trimmedName;
+
+        if (string.IsNullOrWhiteSpace(trimmedName) && ModelState.IsValid)
+        {
+            ModelState.AddModelError(nameof(model.Name), "Category name is required.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var category = await _db.Categories.FindAsync(id);
+        if (category is null)
+        {
+            return NotFound();
+        }
+
+        var normalizedName = trimmedName.ToLower();
+        var duplicateExists = await _db.Categories
+            .AnyAsync(c => c.Id != id && c.Name.ToLower() == normalizedName);
+
+        if (duplicateExists)
+        {
+            ModelState.AddModelError(nameof(model.Name), "A category with this name already exists.");
+            return View(model);
+        }
+
+        category.Name = trimmedName;
+
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            ModelState.AddModelError(nameof(model.Name), "A category with this name already exists.");
+            return View(model);
+        }
+
+        TempData["StatusMessage"] = $"Category \"{category.Name}\" was updated.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var viewModel = await _db.Categories
+            .AsNoTracking()
+            .Where(c => c.Id == id)
+            .Select(c => new CategoryDeleteViewModel
+            {
+                Id = c.Id,
+                Name = c.Name,
+                RecipeCount = c.Recipes.Count,
+                AffectedRecipeTitles = c.Recipes
+                    .OrderBy(r => r.Title)
+                    .Select(r => r.Title)
+                    .Take(5)
+                    .ToList()
+            })
+            .FirstOrDefaultAsync();
+
+        if (viewModel is null)
+        {
+            return NotFound();
+        }
+
+        return View(viewModel);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var category = await _db.Categories.FindAsync(id);
+        if (category is null)
+        {
+            return NotFound();
+        }
+
+        var deletedRecipeCount = await _db.Recipes
+            .CountAsync(r => r.CategoryId == id);
+
+        _db.Categories.Remove(category);
+        await _db.SaveChangesAsync();
+
+        TempData["StatusMessage"] = deletedRecipeCount > 0
+            ? $"Category \"{category.Name}\" and {deletedRecipeCount} associated {(deletedRecipeCount == 1 ? "recipe were" : "recipes were")} deleted."
+            : $"Category \"{category.Name}\" was deleted.";
+
+        return RedirectToAction(nameof(Index));
+    }
 }

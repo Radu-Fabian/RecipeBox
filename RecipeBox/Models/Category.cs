@@ -9,7 +9,7 @@ public class Category
     public int Id { get; set; }
     [Required(ErrorMessage = "Denumirea categoriei este obligatorie.")]
     
-    [StringLength(100, ErrorMessage = "Max text length is 100 characters.")] 
+    [StringLength(450, ErrorMessage = "Max text length is 450 characters.")] 
     public string Name { get; set; } = string.Empty;
     public ICollection<Recipe> Recipes { get; set; } = new List<Recipe>();
 }

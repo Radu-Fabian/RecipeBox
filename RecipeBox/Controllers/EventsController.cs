@@ -26,7 +26,7 @@ public class EventsController : Controller
         // TODO: se preiau evenimentele împreună cu categoria (Include), ordonate după dată,
         // și se trimit către View prin ViewBag.Events
 
-        ViewBag.Events = events;
+        //ViewBag.Events = events;
         // SAU
         /*
         var events = from ev in db.Events.Include("Category")

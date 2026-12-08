@@ -1,0 +1,73 @@
+@model CategoryDeleteViewModel
+@{
+    ViewData["Title"] = "Delete Category";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="mb-3">
+                <a asp-controller="Categories" asp-action="Index" class="text-decoration-none text-muted small">
+                    &larr; Back to Categories
+                </a>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h1 class="h4 text-danger mb-2">Delete Category</h1>
+                    <p class="mb-3">
+                        Are you sure you want to permanently delete the category
+                        <strong>@Model.Name</strong>?
+                    </p>
+
+                    @if (Model.RecipeCount > 0)
+                    {
+                        <div class="alert alert-warning" role="alert">
+                            <div class="fw-semibold mb-1">
+                                Cascade Delete Warning
+                            </div>
+                            <p class="mb-2 small">
+                                Deleting this category will also permanently delete
+                                <strong>@Model.RecipeCount @(Model.RecipeCount == 1 ? "recipe" : "recipes")</strong>
+                                assigned to it, along with their comments, votes, tag associations, and collection entries.
+                            </p>
+
+                            @if (Model.AffectedRecipeTitles.Count > 0)
+                            {
+                                <ul class="mb-0 small">
+                                    @foreach (var title in Model.AffectedRecipeTitles)
+                                    {
+                                        <li>@title</li>
+                                    }
+                                    @if (Model.RecipeCount > Model.AffectedRecipeTitles.Count)
+                                    {
+                                        <li class="text-muted">
+                                            and @(Model.RecipeCount - Model.AffectedRecipeTitles.Count) more...
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-light border small text-muted" role="status">
+                            This category currently has no recipes assigned and can be safely deleted.
+                        </div>
+                    }
+
+                    <form method="post" asp-controller="Categories" asp-action="Delete" asp-route-id="@Model.Id" class="mt-4">
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-controller="Categories" asp-action="Index" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                Delete Category
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

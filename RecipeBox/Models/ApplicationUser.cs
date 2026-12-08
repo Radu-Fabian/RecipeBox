@@ -6,18 +6,18 @@ namespace RecipeBox.Models;
 public class ApplicationUser : IdentityUser
 {
     [Required(ErrorMessage = "Prenumele este obligatoriu.")]
-    [StringLength(100, ErrorMessage = "Max text length is 100 characters.")]
+    [StringLength(450, ErrorMessage = "Max text length is 450 characters.")]
 
     public string FirstName { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Numele este obligatoriu.")]
-    [StringLength(100, ErrorMessage = "Max text length is 100 characters.")]
+    [StringLength(450, ErrorMessage = "Max text length is 450 characters.")]
     public string LastName { get; set; } = string.Empty;
 
-    [StringLength(100, ErrorMessage = "Max text length is 100 characters.")]
+    [StringLength(450, ErrorMessage = "Max text length is 450 characters.")]
     public string? About { get; set; }
 
-    [StringLength(100, ErrorMessage = "Max text length is 100 characters.")]
+    [StringLength(450, ErrorMessage = "Max text length is 450 characters.")]
     public string? ProfileImageUrl { get; set; }
 
     // Proprietăți de navigare (relații 1-la-N)
