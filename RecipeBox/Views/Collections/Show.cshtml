@@ -10,11 +10,11 @@
             <div class="d-flex align-items-center gap-2 mb-1">
                 <h2 class="mb-0">@Model.Name</h2>
                 <span class="badge @(Model.IsPublic ? "bg-success" : "bg-secondary")">
-                    @(Model.IsPublic ? "Publica" : "Privata")
+                    @(Model.IsPublic ? "Public" : "Private")
                 </span>
             </div>
             <p class="text-muted mb-0">
-                Creata de @(Model.User?.UserName ?? "Utilizator")
+                Created by @(Model.User?.UserName ?? "User")
             </p>
         </div>
 
@@ -22,27 +22,27 @@
             @if( ViewBag.IsOwner == true ){
                 <a asp-controller="Collections" asp-action="Edit" asp-route-id="@Model.Id"
                    class="btn btn-warning">
-                    Editeaza
+                    Edit
                 </a>
             }
 
             @if( ViewBag.IsOwner == true || User.IsInRole("Admin") ){
                 <form method="post" asp-controller="Collections" asp-action="Delete" asp-route-id="@Model.Id"
-                      onsubmit="return confirm('Esti sigur ca vrei sa stergi aceasta colectie?');">
-                    <button type="submit" class="btn btn-danger">Sterge</button>
+                      onsubmit="return confirm('Are you sure you want to delete this collection?');">
+                    <button type="submit" class="btn btn-danger">Delete</button>
                 </form>
             }
 
             <a asp-controller="Collections" asp-action="Index" asp-route-ownerId="@Model.UserId"
                class="btn btn-outline-secondary">
-                Inapoi la colectii
+                Back to Collections
             </a>
         </div>
     </div>
 
     @if( Model.CollectionRecipes == null || !Model.CollectionRecipes.Any() ){
         <div class="alert alert-info">
-            Aceasta colectie nu contine inca nicio reteta.
+            This collection doesn't contain any recipes yet.
         </div>
     }
     else{
@@ -58,7 +58,7 @@
                         else{
                             <div class="bg-light text-secondary d-flex align-items-center justify-content-center"
                                  style="height: 180px;">
-                                Fara imagine
+                                No image
                             </div>
                         }
 
@@ -66,14 +66,14 @@
                             <span class="badge bg-secondary mb-2">@recipe.Category?.Name</span>
                             <h5 class="card-title">@recipe.Title</h5>
                             <p class="card-text text-muted mb-0">
-                                Timp preparare: <strong>@recipe.PrepTimeMinutes min</strong>
+                                Prep time: <strong>@recipe.PrepTimeMinutes min</strong>
                             </p>
                         </div>
 
                         <div class="card-footer bg-white d-flex justify-content-between align-items-center">
                             <a asp-controller="Recipes" asp-action="Show" asp-route-id="@recipe.Id"
                                class="btn btn-primary btn-sm">
-                                Vezi reteta
+                                View Recipe
                             </a>
 
                             @if( ViewBag.IsOwner == true ){
@@ -81,7 +81,7 @@
                                     <input type="hidden" name="collectionId" value="@Model.Id" />
                                     <input type="hidden" name="recipeId" value="@recipe.Id" />
                                     <button type="submit" class="btn btn-outline-danger btn-sm">
-                                        Elimina
+                                        Remove
                                     </button>
                                 </form>
                             }

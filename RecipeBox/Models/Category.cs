@@ -7,7 +7,7 @@ namespace RecipeBox.Models;
 public class Category
 {
     public int Id { get; set; }
-    [Required(ErrorMessage = "Denumirea categoriei este obligatorie.")]
+    [Required(ErrorMessage = "Category name is required.")]
     
     [StringLength(450, ErrorMessage = "Max text length is 450 characters.")] 
     public string Name { get; set; } = string.Empty;

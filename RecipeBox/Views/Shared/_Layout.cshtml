@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,15 +20,15 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Recipes" asp-action="Index">Retete</a>
+                            <a class="nav-link text-dark" asp-controller="Recipes" asp-action="Index">Recipes</a>
                         </li>
 
                         @if( User.Identity != null && User.Identity.IsAuthenticated ){
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Recipes" asp-action="New">Adauga reteta</a>
+                                <a class="nav-link text-dark" asp-controller="Recipes" asp-action="New">Add Recipe</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Collections" asp-action="Index">Colectiile mele</a>
+                                <a class="nav-link text-dark" asp-controller="Collections" asp-action="Index">My Collections</a>
                             </li>
                         }
 
@@ -64,7 +64,7 @@
     </header>
 
     <div class="container">
-        <!-- Afisare mesaje de confirmare/eroare din TempData (atat ale tale, cat si ale colegului) -->
+        <!-- Display confirmation/error messages from TempData -->
         @if( TempData["message"] != null ){
             <div class="alert alert-info alert-dismissible fade show" role="alert">
                 @TempData["message"]

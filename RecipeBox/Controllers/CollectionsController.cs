@@ -63,7 +63,7 @@ public class CollectionsController : Controller{
 
         bool isOwner = (collection.UserId == LoggedUserId);
         if( !collection.IsPublic && !isOwner ){
-            TempData["message"] = "Aceasta colectie este privata!";
+            TempData["message"] = "This collection is private!";
             return RedirectToAction("Index", "Recipes");
         }
 
@@ -85,7 +85,7 @@ public class CollectionsController : Controller{
         if( ModelState.IsValid ){
             db.Collections.Add(collection);
             await db.SaveChangesAsync();
-            TempData["message"] = "Colectia a fost creata!";
+            TempData["message"] = "The collection has been created!";
             return RedirectToAction(nameof(Index));
         }
 
@@ -100,7 +100,7 @@ public class CollectionsController : Controller{
             return NotFound();
 
         if( collection.UserId != LoggedUserId ){
-            TempData["message"] = "Nu ai dreptul sa editezi aceasta colectie!";
+            TempData["message"] = "You do not have permission to edit this collection!";
             return RedirectToAction(nameof(Index));
         }
 
@@ -115,7 +115,7 @@ public class CollectionsController : Controller{
             return NotFound();
 
         if( collection.UserId != LoggedUserId ){
-            TempData["message"] = "Nu ai dreptul sa editezi aceasta colectie!";
+            TempData["message"] = "You do not have permission to edit this collection!";
             return RedirectToAction(nameof(Index));
         }
 
@@ -123,7 +123,7 @@ public class CollectionsController : Controller{
             collection.Name = requestCollection.Name;
             collection.IsPublic = requestCollection.IsPublic;
             await db.SaveChangesAsync();
-            TempData["message"] = "Colectia a fost actualizata!";
+            TempData["message"] = "The collection has been updated!";
             return RedirectToAction(nameof(Show), new { id = collection.Id });
         }
 
@@ -138,13 +138,13 @@ public class CollectionsController : Controller{
             return NotFound();
 
         if( collection.UserId != LoggedUserId ){
-            TempData["message"] = "Nu ai dreptul sa stergi aceasta colectie!";
+            TempData["message"] = "You do not have permission to delete this collection!";
             return RedirectToAction(nameof(Index));
         }
 
         db.Collections.Remove(collection);
         await db.SaveChangesAsync();
-        TempData["message"] = "Colectia a fost stearsa!";
+        TempData["message"] = "The collection has been deleted!";
         return RedirectToAction(nameof(Index));
     }
 
@@ -157,20 +157,20 @@ public class CollectionsController : Controller{
             return NotFound();
 
         if( collection.UserId != LoggedUserId ){
-            TempData["message"] = "Nu poti adauga retete in colectia altui utilizator!";
+            TempData["message"] = "You cannot add recipes to another user's collection!";
             return RedirectToAction("Show", "Recipes", new { id = recipeId });
         }
 
         bool alreadyExists = await db.CollectionRecipes
             .AnyAsync(cr => cr.CollectionId == collectionId && cr.RecipeId == recipeId);
         if( alreadyExists ){
-            TempData["message"] = "Aceasta reteta este deja in colectia selectata!";
+            TempData["message"] = "This recipe is already in the selected collection!";
             return RedirectToAction("Show", "Recipes", new { id = recipeId });
         }
 
         db.CollectionRecipes.Add(new CollectionRecipe { CollectionId = collectionId, RecipeId = recipeId });
         await db.SaveChangesAsync();
-        TempData["message"] = "Reteta a fost adaugata in colectie!";
+        TempData["message"] = "The recipe has been added to the collection!";
         return RedirectToAction("Show", "Recipes", new { id = recipeId });
     }
 
@@ -182,7 +182,7 @@ public class CollectionsController : Controller{
             return NotFound();
 
         if( collection.UserId != LoggedUserId ){
-            TempData["message"] = "Nu ai dreptul sa modifici aceasta colectie!";
+            TempData["message"] = "You do not have permission to modify this collection!";
             return RedirectToAction(nameof(Index));
         }
 
@@ -191,7 +191,7 @@ public class CollectionsController : Controller{
         if( collectionRecipe is not null ){
             db.CollectionRecipes.Remove(collectionRecipe);
             await db.SaveChangesAsync();
-            TempData["message"] = "Reteta a fost eliminata din colectie!";
+            TempData["message"] = "The recipe has been removed from the collection!";
         }
 
         return RedirectToAction(nameof(Show), new { id = collectionId });

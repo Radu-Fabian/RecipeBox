@@ -1,52 +1,52 @@
 @model List<RecipeBox.Models.Recipe>
 
 @{
-    ViewData["Title"] = "Retete";
+    ViewData["Title"] = "Recipes";
 }
 
 <div class="container mt-4">
-    <!-- 1. Antetul paginii si butonul de adaugare -->
+    <!-- 1. Page header and add button -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Toate retetele</h2>
+        <h2>All Recipes</h2>
         @if( User.Identity != null && User.Identity.IsAuthenticated ){
             <a asp-controller="Recipes" asp-action="New" class="btn btn-success">
-                + Adauga reteta
+                + Add Recipe
             </a>
         }
     </div>
 
-    <!-- 2. Formularul de cautare, filtrare si sortare -->
+    <!-- 2. Search, filter, and sort form -->
     <form method="get" asp-controller="Recipes" asp-action="Index" class="card p-3 mb-4 shadow-sm">
         <div class="row g-2">
             <div class="col-md-5">
                 <input type="text" name="search" value="@ViewBag.Search"
-                       class="form-control" placeholder="Cauta dupa titlu, ingredient, categorie..." />
+                       class="form-control" placeholder="Search by title, ingredient, category..." />
             </div>
 
             <div class="col-md-3">
                 <select name="categoryId" asp-items="ViewBag.Categories" class="form-select">
-                    <option value="">Toate categoriile</option>
+                    <option value="">All categories</option>
                 </select>
             </div>
 
             <div class="col-md-2">
                 <select name="sortBy" class="form-select">
-                    <option value="recent" selected="@(ViewBag.SortBy == "recent")">Cele mai recente</option>
-                    <option value="popular" selected="@(ViewBag.SortBy == "popular")">Cele mai populare</option>
+                    <option value="recent" selected="@(ViewBag.SortBy == "recent")">Most recent</option>
+                    <option value="popular" selected="@(ViewBag.SortBy == "popular")">Most popular</option>
                 </select>
             </div>
 
             <div class="col-md-2 d-flex gap-1">
-                <button type="submit" class="btn btn-primary w-100">Filtreaza</button>
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
                 <a asp-controller="Recipes" asp-action="Index" class="btn btn-outline-secondary">Reset</a>
             </div>
         </div>
     </form>
 
-    <!-- 3. Afisarea listei de retete -->
+    <!-- 3. Recipe list -->
     @if( !Model.Any() ){
         <div class="alert alert-info">
-            Nu a fost gasita nicio reteta conform criteriilor selectate.
+            No recipes were found matching the selected criteria.
         </div>
     }
     else{
@@ -54,7 +54,7 @@
             @foreach( var recipe in Model ){
                 <div class="col">
                     <div class="card h-100 shadow-sm">
-                        <!-- Imaginea retetei sau un fundal implicit -->
+                        <!-- Recipe image or fallback placeholder -->
                         @if( !string.IsNullOrEmpty(recipe.ImageUrl) ){
                             <img src="@recipe.ImageUrl" class="card-img-top" alt="@recipe.Title"
                                  style="height: 200px; object-fit: cover;" />
@@ -62,7 +62,7 @@
                         else{
                             <div class="bg-light text-secondary d-flex align-items-center justify-content-center"
                                  style="height: 200px;">
-                                Fara imagine
+                                No image
                             </div>
                         }
 
@@ -70,15 +70,15 @@
                             <span class="badge bg-secondary mb-2">@recipe.Category?.Name</span>
                             <h5 class="card-title">@recipe.Title</h5>
                             <p class="card-text text-muted mb-1">
-                                Timp preparare: <strong>@recipe.PrepTimeMinutes min</strong>
+                                Prep time: <strong>@recipe.PrepTimeMinutes min</strong>
                             </p>
                             <p class="card-text text-muted">
-                                Portii: <strong>@recipe.Servings</strong>
+                                Servings: <strong>@recipe.Servings</strong>
                             </p>
                         </div>
 
                         <div class="card-footer bg-white d-flex justify-content-between align-items-center">
-                            <!-- Numar voturi + buton rapid de Like/Unlike -->
+                            <!-- Vote count + quick Like/Unlike button -->
                             @if( User.Identity != null && User.Identity.IsAuthenticated ){
                                 <form method="post" asp-controller="Recipes" asp-action="ToggleVote" class="d-inline">
                                     <input type="hidden" name="recipeId" value="@recipe.Id" />
@@ -89,14 +89,15 @@
                                 </form>
                             }
                             else{
+                                var voteCount = recipe.Votes?.Count ?? 0;
                                 <span class="text-danger fw-bold">
-                                    &#9829; @(recipe.Votes?.Count ?? 0) voturi
+                                    &#9829; @voteCount @(voteCount == 1 ? "vote" : "votes")
                                 </span>
                             }
 
                             <a asp-controller="Recipes" asp-action="Show" asp-route-id="@recipe.Id"
                                class="btn btn-primary btn-sm">
-                                Vezi reteta
+                                View Recipe
                             </a>
                         </div>
                     </div>
@@ -105,9 +106,9 @@
         </div>
     }
 
-    <!-- 4. Paginarea -->
+    <!-- 4. Pagination -->
     @if( ViewBag.LastPage > 1 ){
-        <nav aria-label="Paginare retete" class="mt-4">
+        <nav aria-label="Recipe pagination" class="mt-4">
             <ul class="pagination justify-content-center">
                 <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
                     <a class="page-link"
@@ -117,7 +118,7 @@
                        asp-route-search="@ViewBag.Search"
                        asp-route-categoryId="@ViewBag.CategoryId"
                        asp-route-sortBy="@ViewBag.SortBy">
-                        Anterioara
+                        Previous
                     </a>
                 </li>
 
@@ -143,7 +144,7 @@
                        asp-route-search="@ViewBag.Search"
                        asp-route-categoryId="@ViewBag.CategoryId"
                        asp-route-sortBy="@ViewBag.SortBy">
-                        Urmatoare
+                        Next
                     </a>
                 </li>
             </ul>

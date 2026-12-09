@@ -1,60 +1,61 @@
 @model List<RecipeBox.Models.Collection>
 
 @{
-    ViewData["Title"] = "Colectii";
+    ViewData["Title"] = "Collections";
 }
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>@(ViewBag.IsOwner == true ? "Colectiile mele" : $"Colectiile lui {ViewBag.Owner.UserName}")</h2>
+        <h2>@(ViewBag.IsOwner == true ? "My Collections" : $"{ViewBag.Owner.UserName}'s Collections")</h2>
         @if( ViewBag.IsOwner == true ){
             <a asp-controller="Collections" asp-action="New" class="btn btn-success">
-                + Colectie noua
+                + New Collection
             </a>
         }
     </div>
 
     @if( !Model.Any() ){
         <div class="alert alert-info">
-            Nu exista colectii de afisat.
+            No collections to display.
         </div>
     }
     else{
         <div class="row row-cols-1 row-cols-md-3 g-4">
             @foreach( var col in Model ){
+                var recipeCount = col.CollectionRecipes?.Count ?? 0;
                 <div class="col">
                     <div class="card h-100 shadow-sm">
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <h5 class="card-title mb-0">@col.Name</h5>
                                 <span class="badge @(col.IsPublic ? "bg-success" : "bg-secondary")">
-                                    @(col.IsPublic ? "Publica" : "Privata")
+                                    @(col.IsPublic ? "Public" : "Private")
                                 </span>
                             </div>
                             <p class="card-text text-muted">
-                                @(col.CollectionRecipes?.Count ?? 0) retete salvate
+                                @recipeCount saved @(recipeCount == 1 ? "recipe" : "recipes")
                             </p>
                         </div>
 
                         <div class="card-footer bg-white d-flex justify-content-between align-items-center">
                             <a asp-controller="Collections" asp-action="Show" asp-route-id="@col.Id"
                                class="btn btn-primary btn-sm">
-                                Deschide
+                                Open
                             </a>
 
                             <div class="d-flex gap-1">
                                 @if( ViewBag.IsOwner == true ){
                                     <a asp-controller="Collections" asp-action="Edit" asp-route-id="@col.Id"
                                        class="btn btn-outline-warning btn-sm">
-                                        Editeaza
+                                        Edit
                                     </a>
                                 }
 
                                 @if( ViewBag.IsOwner == true || User.IsInRole("Admin") ){
                                     <form method="post" asp-controller="Collections" asp-action="Delete"
                                           asp-route-id="@col.Id"
-                                          onsubmit="return confirm('Esti sigur ca vrei sa stergi aceasta colectie?');">
-                                        <button type="submit" class="btn btn-outline-danger btn-sm">Sterge</button>
+                                          onsubmit="return confirm('Are you sure you want to delete this collection?');">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
                                     </form>
                                 }
                             </div>

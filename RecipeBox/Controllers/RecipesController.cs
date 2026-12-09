@@ -147,7 +147,7 @@ public class RecipesController : Controller{
         if( imageFile is not null && imageFile.Length > 0 ){
             var savedImagePath = await SaveMediaFileAsync(imageFile, "images", [".jpg", ".jpeg", ".png", ".webp", ".gif"]);
             if( savedImagePath is null )
-                ModelState.AddModelError(nameof(recipe.ImageUrl), "Format imagine invalid (acceptat: jpg, png, webp, gif).");
+                ModelState.AddModelError(nameof(recipe.ImageUrl), "Invalid image format (accepted: jpg, png, webp, gif).");
             else
                 recipe.ImageUrl = savedImagePath;
         }
@@ -155,7 +155,7 @@ public class RecipesController : Controller{
         if( videoFile is not null && videoFile.Length > 0 ){
             var savedVideoPath = await SaveMediaFileAsync(videoFile, "videos", [".mp4", ".webm", ".ogg"]);
             if( savedVideoPath is null )
-                ModelState.AddModelError(nameof(recipe.VideoUrl), "Format video invalid (acceptat: mp4, webm, ogg).");
+                ModelState.AddModelError(nameof(recipe.VideoUrl), "Invalid video format (accepted: mp4, webm, ogg).");
             else
                 recipe.VideoUrl = savedVideoPath;
         }
@@ -171,7 +171,7 @@ public class RecipesController : Controller{
 
             db.Recipes.Add(recipe);
             await db.SaveChangesAsync();
-            TempData["message"] = "Reteta a fost publicata!";
+            TempData["message"] = "The recipe has been published!";
             return RedirectToAction(nameof(Show), new { id = recipe.Id });
         }
 
@@ -187,7 +187,7 @@ public class RecipesController : Controller{
             return NotFound();
 
         if( recipe.UserId != LoggedUserId ){
-            TempData["message"] = "Nu ai dreptul sa editezi aceasta reteta!";
+            TempData["message"] = "You do not have permission to edit this recipe!";
             return RedirectToAction(nameof(Show), new { id = recipe.Id });
         }
 
@@ -203,14 +203,14 @@ public class RecipesController : Controller{
             return NotFound();
 
         if( recipe.UserId != LoggedUserId ){
-            TempData["message"] = "Nu ai dreptul sa editezi aceasta reteta!";
+            TempData["message"] = "You do not have permission to edit this recipe!";
             return RedirectToAction(nameof(Show), new { id = recipe.Id });
         }
 
         if( imageFile is not null && imageFile.Length > 0 ){
             var savedImagePath = await SaveMediaFileAsync(imageFile, "images", [".jpg", ".jpeg", ".png", ".webp", ".gif"]);
             if( savedImagePath is null )
-                ModelState.AddModelError(nameof(requestRecipe.ImageUrl), "Format imagine invalid (acceptat: jpg, png, webp, gif).");
+                ModelState.AddModelError(nameof(requestRecipe.ImageUrl), "Invalid image format (accepted: jpg, png, webp, gif).");
             else
                 recipe.ImageUrl = savedImagePath;
         }
@@ -218,7 +218,7 @@ public class RecipesController : Controller{
         if( videoFile is not null && videoFile.Length > 0 ){
             var savedVideoPath = await SaveMediaFileAsync(videoFile, "videos", [".mp4", ".webm", ".ogg"]);
             if( savedVideoPath is null )
-                ModelState.AddModelError(nameof(requestRecipe.VideoUrl), "Format video invalid (acceptat: mp4, webm, ogg).");
+                ModelState.AddModelError(nameof(requestRecipe.VideoUrl), "Invalid video format (accepted: mp4, webm, ogg).");
             else
                 recipe.VideoUrl = savedVideoPath;
         }
@@ -240,7 +240,7 @@ public class RecipesController : Controller{
             recipe.CategoryId = requestRecipe.CategoryId;
 
             await db.SaveChangesAsync();
-            TempData["message"] = "Reteta a fost actualizata!";
+            TempData["message"] = "The recipe has been updated!";
             return RedirectToAction(nameof(Show), new { id = recipe.Id });
         }
 
@@ -257,13 +257,13 @@ public class RecipesController : Controller{
             return NotFound();
 
         if( recipe.UserId != LoggedUserId && !User.IsInRole("Admin") ){
-            TempData["message"] = "Nu ai dreptul sa stergi aceasta reteta!";
+            TempData["message"] = "You do not have permission to delete this recipe!";
             return RedirectToAction(nameof(Show), new { id = recipe.Id });
         }
 
         db.Recipes.Remove(recipe);
         await db.SaveChangesAsync();
-        TempData["message"] = "Reteta a fost stearsa!";
+        TempData["message"] = "The recipe has been deleted!";
         return RedirectToAction(nameof(Index));
     }
 

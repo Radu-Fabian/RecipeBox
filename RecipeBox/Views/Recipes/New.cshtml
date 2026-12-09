@@ -1,101 +1,101 @@
 @model RecipeBox.Models.Recipe
 
 @{
-    ViewData["Title"] = "Adauga reteta";
+    ViewData["Title"] = "Add Recipe";
 }
 
 <div class="container mt-4" style="max-width: 800px;">
-    <h2 class="mb-4">Adauga o reteta noua</h2>
+    <h2 class="mb-4">Add a New Recipe</h2>
 
     <form method="post" asp-controller="Recipes" asp-action="New" enctype="multipart/form-data" class="card p-4 shadow-sm">
         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-        <!-- 1. Titlul retetei -->
+        <!-- 1. Recipe title -->
         <div class="mb-3">
-            <label asp-for="Title" class="form-label fw-bold">Titlu reteta</label>
-            <input asp-for="Title" class="form-control" placeholder="Ex: Tort de ciocolata" />
+            <label asp-for="Title" class="form-label fw-bold">Recipe Title</label>
+            <input asp-for="Title" class="form-control" placeholder="e.g., Chocolate Cake" />
             <span asp-validation-for="Title" class="text-danger"></span>
         </div>
 
-        <!-- 2. Categoria (dropdown) -->
+        <!-- 2. Category (dropdown) -->
         <div class="mb-3">
-            <label asp-for="CategoryId" class="form-label fw-bold">Categorie</label>
+            <label asp-for="CategoryId" class="form-label fw-bold">Category</label>
             <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
-                <option value="0">-- Selecteaza o categorie --</option>
+                <option value="0">-- Select a category --</option>
             </select>
             <span asp-validation-for="CategoryId" class="text-danger"></span>
         </div>
 
-        <!-- 3. Timp de preparare si numar de portii -->
+        <!-- 3. Prep time and servings -->
         <div class="row g-3 mb-3">
             <div class="col-md-6">
-                <label asp-for="PrepTimeMinutes" class="form-label fw-bold">Timp de preparare (minute)</label>
+                <label asp-for="PrepTimeMinutes" class="form-label fw-bold">Prep Time (minutes)</label>
                 <input asp-for="PrepTimeMinutes" type="number" min="1" class="form-control" />
                 <span asp-validation-for="PrepTimeMinutes" class="text-danger"></span>
             </div>
 
             <div class="col-md-6">
-                <label asp-for="Servings" class="form-label fw-bold">Numar de portii</label>
+                <label asp-for="Servings" class="form-label fw-bold">Servings</label>
                 <input asp-for="Servings" type="number" min="1" class="form-control" />
                 <span asp-validation-for="Servings" class="text-danger"></span>
             </div>
         </div>
 
-        <!-- 4. Lista dinamica de ingrediente -->
+        <!-- 4. Dynamic ingredients list -->
         <div class="mb-3">
-            <label class="form-label fw-bold">Ingrediente</label>
+            <label class="form-label fw-bold">Ingredients</label>
             <div id="ingredients-container" class="d-flex flex-column gap-2">
                 @if( Model.Ingredients != null && Model.Ingredients.Any() ){
                     foreach( var ingredient in Model.Ingredients ){
                         <div class="input-group">
                             <input type="text" name="Ingredients" value="@ingredient"
-                                   class="form-control" placeholder="Ex: 200 g faina" />
+                                   class="form-control" placeholder="e.g., 200 g flour" />
                             <button type="button" class="btn btn-outline-danger" onclick="removeIngredient(this)">
-                                Sterge
+                                Remove
                             </button>
                         </div>
                     }
                 }
                 else{
                     <div class="input-group">
-                        <input type="text" name="Ingredients" class="form-control" placeholder="Ex: 200 g faina" />
+                        <input type="text" name="Ingredients" class="form-control" placeholder="e.g., 200 g flour" />
                         <button type="button" class="btn btn-outline-danger" onclick="removeIngredient(this)">
-                            Sterge
+                            Remove
                         </button>
                     </div>
                 }
             </div>
             <button type="button" class="btn btn-outline-secondary btn-sm mt-2" onclick="addIngredient()">
-                + Adauga ingredient
+                + Add Ingredient
             </button>
             <div>
                 <span asp-validation-for="Ingredients" class="text-danger"></span>
             </div>
         </div>
 
-        <!-- 5. Modul de preparare -->
+        <!-- 5. Preparation instructions -->
         <div class="mb-3">
-            <label asp-for="Description" class="form-label fw-bold">Mod de preparare</label>
+            <label asp-for="Description" class="form-label fw-bold">Instructions</label>
             <textarea asp-for="Description" rows="6" class="form-control"
-                      placeholder="Descrie pasii de preparare..."></textarea>
+                      placeholder="Describe the preparation steps..."></textarea>
             <span asp-validation-for="Description" class="text-danger"></span>
         </div>
 
-        <!-- 6. Continut media (imagine + video fisier sau embed) -->
+        <!-- 6. Media content (image + video file or embed) -->
         <div class="mb-3">
-            <label for="imageFile" class="form-label fw-bold">Imagine reteta (optional)</label>
+            <label for="imageFile" class="form-label fw-bold">Recipe Image (optional)</label>
             <input type="file" name="imageFile" id="imageFile" accept=".jpg,.jpeg,.png,.webp,.gif" class="form-control" />
             <span asp-validation-for="ImageUrl" class="text-danger"></span>
         </div>
 
         <div class="row g-3 mb-4">
             <div class="col-md-6">
-                <label for="videoFile" class="form-label fw-bold">Incarca fisier video (optional)</label>
+                <label for="videoFile" class="form-label fw-bold">Upload Video File (optional)</label>
                 <input type="file" name="videoFile" id="videoFile" accept=".mp4,.webm,.ogg" class="form-control" />
             </div>
 
             <div class="col-md-6">
-                <label asp-for="VideoUrl" class="form-label fw-bold">Sau link video YouTube (optional)</label>
+                <label asp-for="VideoUrl" class="form-label fw-bold">Or YouTube Video Link (optional)</label>
                 <input asp-for="VideoUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
             </div>
             <div class="col-12 mt-1">
@@ -103,10 +103,10 @@
             </div>
         </div>
 
-        <!-- 7. Butoane de actiune -->
+        <!-- 7. Action buttons -->
         <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-success">Publica reteta</button>
-            <a asp-controller="Recipes" asp-action="Index" class="btn btn-outline-secondary">Anuleaza</a>
+            <button type="submit" class="btn btn-success">Publish Recipe</button>
+            <a asp-controller="Recipes" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
         </div>
     </form>
 </div>
@@ -119,9 +119,9 @@
             const row = document.createElement("div");
             row.className = "input-group";
             row.innerHTML = `
-                <input type="text" name="Ingredients" class="form-control" placeholder="Ex: 2 oua" />
+                <input type="text" name="Ingredients" class="form-control" placeholder="e.g., 2 eggs" />
                 <button type="button" class="btn btn-outline-danger" onclick="removeIngredient(this)">
-                    Sterge
+                    Remove
                 </button>
             `;
             container.appendChild(row);

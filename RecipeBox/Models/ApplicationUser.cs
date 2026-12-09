@@ -5,12 +5,12 @@ namespace RecipeBox.Models;
 
 public class ApplicationUser : IdentityUser
 {
-    [Required(ErrorMessage = "Prenumele este obligatoriu.")]
+    [Required(ErrorMessage = "First name is required.")]
     [StringLength(450, ErrorMessage = "Max text length is 450 characters.")]
 
     public string FirstName { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Numele este obligatoriu.")]
+    [Required(ErrorMessage = "Last name is required.")]
     [StringLength(450, ErrorMessage = "Max text length is 450 characters.")]
     public string LastName { get; set; } = string.Empty;
 

@@ -6,8 +6,8 @@ public class Comment
 {
     public int Id { get; set; }
 
-    [Required(ErrorMessage = "Conținutul comentariului este obligatoriu.")]
-    [StringLength(1000, ErrorMessage = "Comentariul nu poate depăși 1000 de caractere.")]
+    [Required(ErrorMessage = "Comment content is required.")]
+    [StringLength(1000, ErrorMessage = "Comment cannot exceed 1000 characters.")]
     public string Content { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;

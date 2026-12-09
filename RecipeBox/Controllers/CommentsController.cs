@@ -32,10 +32,10 @@ public class CommentsController : Controller
         {
             db.Comments.Add(comment);
             await db.SaveChangesAsync();
-            TempData["message"] = "Comentariul a fost adaugat!";
+            TempData["message"] = "The comment has been added!";
         }
         else
-            TempData["message"] = "Continutul comentariului este obligatoriu!";
+            TempData["message"] = "Comment content is required!";
         return RedirectToAction("Show", "Recipes", new { id = comment.RecipeId });
     }
 
@@ -48,7 +48,7 @@ public class CommentsController : Controller
             return NotFound();
 
         if(comment.UserId != _userManager.GetUserId(User)) {
-            TempData["message"] = "Nu ai dreptul sa editezi acest comentariu!";
+            TempData["message"] = "You do not have permission to edit this comment!";
             return RedirectToAction("Show", "Recipes", new { id = comment.RecipeId });
         }
         return View(comment);
@@ -64,14 +64,14 @@ public class CommentsController : Controller
             return NotFound();
         
         if (comment.UserId != _userManager.GetUserId(User)) {
-            TempData["message"] = "Nu ai dreptul sa editezi acest comentariu!";
+            TempData["message"] = "You do not have permission to edit this comment!";
             return RedirectToAction("Show", "Recipes", new { id = comment.RecipeId });
         }
 
         if (ModelState.IsValid) {
             comment.Content = requestComment.Content;
             await db.SaveChangesAsync();
-            TempData["message"] = "Comentariul a fost modificat!";
+            TempData["message"] = "The comment has been updated!";
             return RedirectToAction("Show", "Recipes", new { id = comment.RecipeId });
         }
 
@@ -92,14 +92,14 @@ public class CommentsController : Controller
         
         var currentUserId = _userManager.GetUserId(User);
         if (comment.UserId != currentUserId && !User.IsInRole("Admin")) {
-            TempData["message"] = "Nu ai dreptul sa stergi acest comentariu!";
+            TempData["message"] = "You do not have permission to delete this comment!";
             return RedirectToAction("Show", "Recipes", new { id = comment.RecipeId });
         }
 
         int recipeId = comment.RecipeId;
         db.Comments.Remove(comment);
         await db.SaveChangesAsync();
-        TempData["message"] = "Comentariul a fost sters!";
+        TempData["message"] = "The comment has been deleted!";
 
         return RedirectToAction("Show", "Recipes", new { id = recipeId });
     }
