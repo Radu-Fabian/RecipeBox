@@ -1,12 +1,106 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using RecipeBox.Data;
+using RecipeBox.Models;
 
 namespace RecipeBox.Controllers;
 
+[Authorize]
 public class CommentsController : Controller
 {
-    // GET
-    public IActionResult Index()
+    private readonly ApplicationDbContext db;
+    private readonly UserManager<ApplicationUser> _userManager;
+
+    public CommentsController(
+        ApplicationDbContext context,
+        UserManager<ApplicationUser> userManager)
     {
-        return View();
+        db = context;
+        _userManager = userManager;
+    }
+
+    // POST: /Comments/New
+    // Formularul se afla direct in pagina retetei (Views/Recipes/Show.cshtml)
+    [HttpPost]
+    public async Task<IActionResult> New(Comment comment)
+    {
+        comment.UserId = _userManager.GetUserId(User)!;
+        comment.CreatedAt = DateTime.Now;
+
+        if (ModelState.IsValid)
+        {
+            db.Comments.Add(comment);
+            await db.SaveChangesAsync();
+            TempData["message"] = "Comentariul a fost adaugat!";
+        }
+        else
+            TempData["message"] = "Continutul comentariului este obligatoriu!";
+        return RedirectToAction("Show", "Recipes", new { id = comment.RecipeId });
+    }
+
+    // GET: /Comments/Edit/5
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var comment = await db.Comments.FindAsync(id);
+        if(comment is null)
+            return NotFound();
+
+        if(comment.UserId != _userManager.GetUserId(User)) {
+            TempData["message"] = "Nu ai dreptul sa editezi acest comentariu!";
+            return RedirectToAction("Show", "Recipes", new { id = comment.RecipeId });
+        }
+        return View(comment);
+    }
+
+    // POST: /Comments/Edit/5
+    // Salveaza noul continut al comentariului
+    [HttpPost]
+    public async Task<IActionResult> Edit(int id, Comment requestComment)
+    {
+        var comment = await db.Comments.FindAsync(id);
+        if (comment is null)
+            return NotFound();
+        
+        if (comment.UserId != _userManager.GetUserId(User)) {
+            TempData["message"] = "Nu ai dreptul sa editezi acest comentariu!";
+            return RedirectToAction("Show", "Recipes", new { id = comment.RecipeId });
+        }
+
+        if (ModelState.IsValid) {
+            comment.Content = requestComment.Content;
+            await db.SaveChangesAsync();
+            TempData["message"] = "Comentariul a fost modificat!";
+            return RedirectToAction("Show", "Recipes", new { id = comment.RecipeId });
+        }
+
+        // Pastram RecipeId pe obiectul intors in View in caz ca ai un buton "Inapoi la reteta"
+        requestComment.RecipeId = comment.RecipeId;
+        return View(requestComment);
+    }
+
+    // POST: /Comments/Delete/5
+    // Sterge comentariul (permis autorului sau administratorului)
+    [HttpPost]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var comment = await db.Comments.FindAsync(id);
+
+        if (comment is null) 
+            return NotFound();
+        
+        var currentUserId = _userManager.GetUserId(User);
+        if (comment.UserId != currentUserId && !User.IsInRole("Admin")) {
+            TempData["message"] = "Nu ai dreptul sa stergi acest comentariu!";
+            return RedirectToAction("Show", "Recipes", new { id = comment.RecipeId });
+        }
+
+        int recipeId = comment.RecipeId;
+        db.Comments.Remove(comment);
+        await db.SaveChangesAsync();
+        TempData["message"] = "Comentariul a fost sters!";
+
+        return RedirectToAction("Show", "Recipes", new { id = recipeId });
     }
 }

@@ -17,4 +17,11 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
   </ItemGroup>
 
+  <ItemGroup>
+    <_ContentIncludedByDefault Remove="Views\Events\Edit.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Events\Index.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Events\New.cshtml" />
+    <_ContentIncludedByDefault Remove="Views\Events\Show.cshtml" />
+  </ItemGroup>
+
 </Project>

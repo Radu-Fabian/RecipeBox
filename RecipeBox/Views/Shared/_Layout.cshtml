@@ -4,34 +4,35 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - RecipeBox</title>
-    <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    @* TODO (exercițiul 10): se includ Bootstrap Icons (VEZI enunțul – linkul către bootstrap-icons.min.css) *@
     <link rel="stylesheet" href="~/RecipeBox.styles.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">RecipeBox</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                <a class="navbar-brand fw-bold" asp-controller="Recipes" asp-action="Index">RecipeBox</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link text-dark" asp-controller="Recipes" asp-action="Index">Retete</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Events" asp-action="Index">Evenimente</a>
-                        </li>
-                        @if (User.IsInRole(Roles.Admin))
-                        {
+
+                        @if( User.Identity != null && User.Identity.IsAuthenticated ){
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Recipes" asp-action="New">Adauga reteta</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Collections" asp-action="Index">Colectiile mele</a>
+                            </li>
+                        }
+
+                        @if( User.IsInRole(Roles.Admin) ){
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle text-dark fw-semibold"
                                    href="#"
@@ -43,12 +44,12 @@
                                 </a>
                                 <ul class="dropdown-menu" aria-labelledby="adminNavDropdown">
                                     <li>
-                                        <a class="dropdown-item" asp-area="" asp-controller="Categories" asp-action="Index">
+                                        <a class="dropdown-item" asp-controller="Categories" asp-action="Index">
                                             Manage Categories
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" asp-area="" asp-controller="Categories" asp-action="Create">
+                                        <a class="dropdown-item" asp-controller="Categories" asp-action="Create">
                                             New Category
                                         </a>
                                     </li>
@@ -61,17 +62,34 @@
             </div>
         </nav>
     </header>
+
     <div class="container">
+        <!-- Afisare mesaje de confirmare/eroare din TempData (atat ale tale, cat si ale colegului) -->
+        @if( TempData["message"] != null ){
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                @TempData["message"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if( TempData["StatusMessage"] != null ){
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["StatusMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - RecipeBox - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="border-top footer text-muted mt-5">
+        <div class="container py-3">
+            &copy; 2026 - RecipeBox
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
