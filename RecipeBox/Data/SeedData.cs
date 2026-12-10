@@ -200,7 +200,180 @@ public static class SeedData
             CreatedAt: new DateTime(2026, 11, 29, 16, 45, 0, DateTimeKind.Utc),
             AuthorEmail: "elena.popescu@recipebox.com",
             CategoryName: "Desserts",
-            Tags: ["Vegetarian", "Comfort Food", "Sweet", "Family Friendly"])
+            Tags: ["Vegetarian", "Comfort Food", "Sweet", "Family Friendly"]),
+        new(
+            Title: "Fluffy Blueberry Buttermilk Pancakes",
+            Description: "Whisk flour, baking powder, baking soda, sugar, and salt in a large bowl. Combine buttermilk, egg, melted butter, and vanilla, then fold gently into the dry ingredients with fresh blueberries. Cook ladlefuls on a lightly buttered griddle for 2 minutes per side until golden and serve warm with maple syrup.",
+            Ingredients:
+            [
+                "200 g all-purpose flour",
+                "2 tsp baking powder",
+                "1/2 tsp baking soda",
+                "2 tbsp granulated sugar",
+                "1/4 tsp fine sea salt",
+                "250 ml buttermilk",
+                "1 large egg",
+                "3 tbsp unsalted butter, melted",
+                "150 g fresh blueberries",
+                "Maple syrup for serving"
+            ],
+            PrepTimeMinutes: 20,
+            Servings: 4,
+            ImageUrl: "https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=800&q=80",
+            CreatedAt: new DateTime(2026, 11, 30, 9, 0, 0, DateTimeKind.Utc),
+            AuthorEmail: "elena.popescu@recipebox.com",
+            CategoryName: "Breakfast",
+            Tags: ["Vegetarian", "Sweet", "Quick", "Family Friendly"]),
+        new(
+            Title: "Creamy Garlic Basil Pesto Pasta",
+            Description: "Cook penne in well-salted boiling water until al dente, reserving half a cup of pasta water. Blend fresh basil, toasted pine nuts, parmesan, garlic, and olive oil until smooth. Toss hot pasta with the pesto, a splash of pasta water, and halved cherry tomatoes, then finish with extra grated parmesan.",
+            Ingredients:
+            [
+                "350 g penne or fusilli pasta",
+                "60 g fresh basil leaves",
+                "40 g toasted pine nuts",
+                "60 g parmesan cheese, grated",
+                "2 cloves garlic",
+                "80 ml extra-virgin olive oil",
+                "150 g cherry tomatoes, halved",
+                "Salt and black pepper to taste"
+            ],
+            PrepTimeMinutes: 25,
+            Servings: 4,
+            ImageUrl: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=800&q=80",
+            CreatedAt: new DateTime(2026, 12, 1, 18, 30, 0, DateTimeKind.Utc),
+            AuthorEmail: "marco.rossi@recipebox.com",
+            CategoryName: "Main Courses",
+            Tags: ["Vegetarian", "Quick", "Mediterranean", "Comfort Food"]),
+        new(
+            Title: "Avocado Citrus Power Bowl",
+            Description: "Arrange steamed brown rice, sliced ripe avocado, edamame, shredded purple cabbage, grated carrot, and segmented orange in serving bowls. Whisk together sesame oil, rice vinegar, lime juice, and a touch of honey. Drizzle the citrus dressing over the bowls and sprinkle with toasted sesame seeds.",
+            Ingredients:
+            [
+                "250 g cooked brown rice",
+                "2 ripe avocados, sliced",
+                "150 g shelled edamame",
+                "120 g purple cabbage, thinly shredded",
+                "1 medium carrot, julienned",
+                "1 orange, segmented",
+                "2 tbsp toasted sesame oil",
+                "1 tbsp rice vinegar",
+                "1 tbsp fresh lime juice",
+                "1 tbsp toasted sesame seeds"
+            ],
+            PrepTimeMinutes: 15,
+            Servings: 2,
+            ImageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
+            CreatedAt: new DateTime(2026, 12, 2, 12, 0, 0, DateTimeKind.Utc),
+            AuthorEmail: "hana.tanaka@recipebox.com",
+            CategoryName: "Salads",
+            Tags: ["Vegetarian", "Healthy", "Quick"]),
+        new(
+            Title: "Homemade Margherita Flatbread Pizza",
+            Description: "Stretch pizza dough thinly onto a preheated baking sheet and spread evenly with crushed San Marzano tomatoes seasoned with sea salt and oregano. Tear fresh mozzarella over top and bake at 240 C for 10 to 12 minutes until blistered and bubbly. Garnish with fresh basil leaves and a drizzle of olive oil.",
+            Ingredients:
+            [
+                "350 g fresh pizza dough",
+                "180 g crushed San Marzano tomatoes",
+                "200 g fresh mozzarella, torn",
+                "1 handful fresh basil leaves",
+                "1 tbsp extra-virgin olive oil",
+                "1/2 tsp dried oregano",
+                "1/2 tsp fine sea salt"
+            ],
+            PrepTimeMinutes: 30,
+            Servings: 3,
+            ImageUrl: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=800&q=80",
+            CreatedAt: new DateTime(2026, 12, 3, 19, 15, 0, DateTimeKind.Utc),
+            AuthorEmail: "marco.rossi@recipebox.com",
+            CategoryName: "Main Courses",
+            Tags: ["Vegetarian", "Comfort Food", "Mediterranean", "Family Friendly"]),
+        new(
+            Title: "Dark Chocolate Berry Tart",
+            Description: "Press crushed cocoa biscuits mixed with melted butter into a fluted tart pan and chill for 15 minutes. Heat heavy cream until steaming, pour over finely chopped dark chocolate, and stir until glossy. Pour the ganache into the chilled crust, refrigerate for 2 hours until set, and top with fresh raspberries and blueberries.",
+            Ingredients:
+            [
+                "200 g dark chocolate biscuits, finely crushed",
+                "80 g unsalted butter, melted",
+                "250 g 70% dark chocolate, finely chopped",
+                "250 ml heavy cream",
+                "1 tsp vanilla extract",
+                "150 g fresh raspberries and blueberries",
+                "1 pinch flaky sea salt"
+            ],
+            PrepTimeMinutes: 35,
+            Servings: 8,
+            ImageUrl: "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=800&q=80",
+            CreatedAt: new DateTime(2026, 12, 4, 15, 20, 0, DateTimeKind.Utc),
+            AuthorEmail: "elena.popescu@recipebox.com",
+            CategoryName: "Desserts",
+            Tags: ["Vegetarian", "Sweet", "Family Friendly"]),
+        new(
+            Title: "Roasted Harvest Vegetable Salad",
+            Description: "Toss cubed sweet potato, zucchini, and red onion with olive oil, thyme, and salt, then roast at 200 C for 22 minutes until caramelized. Layer the warm roasted vegetables over baby spinach and arugula. Drizzle with balsamic glaze and top with toasted walnuts and goat cheese.",
+            Ingredients:
+            [
+                "1 large sweet potato, cubed",
+                "1 medium zucchini, sliced",
+                "1 red onion, cut into wedges",
+                "100 g baby spinach and arugula",
+                "60 g crumbled goat cheese",
+                "40 g toasted walnuts",
+                "2 tbsp olive oil",
+                "2 tbsp balsamic glaze",
+                "1 tsp fresh thyme leaves"
+            ],
+            PrepTimeMinutes: 30,
+            Servings: 3,
+            ImageUrl: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=800&q=80",
+            CreatedAt: new DateTime(2026, 12, 5, 13, 10, 0, DateTimeKind.Utc),
+            AuthorEmail: "user@recipebox.com",
+            CategoryName: "Salads",
+            Tags: ["Vegetarian", "Healthy", "Mediterranean"]),
+        new(
+            Title: "Honey Garlic Glazed Chicken Breast",
+            Description: "Season chicken breasts with salt, pepper, and paprika, then pan-sear in olive oil for 5 minutes per side until golden. Lower the heat and add butter, minced garlic, honey, soy sauce, and apple cider vinegar. Simmer for 3 minutes while spooning the sticky glaze over the chicken until cooked through.",
+            Ingredients:
+            [
+                "2 large boneless chicken breasts",
+                "1 tbsp olive oil",
+                "2 tbsp unsalted butter",
+                "4 cloves garlic, minced",
+                "3 tbsp honey",
+                "2 tbsp soy sauce",
+                "1 tbsp apple cider vinegar",
+                "1/2 tsp smoked paprika",
+                "Fresh parsley for garnish"
+            ],
+            PrepTimeMinutes: 25,
+            Servings: 2,
+            ImageUrl: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=800&q=80",
+            CreatedAt: new DateTime(2026, 12, 6, 18, 45, 0, DateTimeKind.Utc),
+            AuthorEmail: "hana.tanaka@recipebox.com",
+            CategoryName: "Main Courses",
+            Tags: ["High Protein", "Quick", "One Pot", "Family Friendly"]),
+        new(
+            Title: "Velvety Spiced Butternut Squash Soup",
+            Description: "Saute diced onion, carrot, and garlic in olive oil with ginger, cumin, and a pinch of cayenne until fragrant. Add cubed butternut squash and vegetable broth, then simmer for 20 minutes until fork-tender. Blend until velvety smooth, swirl in coconut milk, and garnish with toasted pumpkin seeds.",
+            Ingredients:
+            [
+                "1 kg butternut squash, peeled and cubed",
+                "1 yellow onion, diced",
+                "1 large carrot, sliced",
+                "3 cloves garlic, minced",
+                "1 tsp grated fresh ginger",
+                "1/2 tsp ground cumin",
+                "800 ml vegetable broth",
+                "120 ml coconut milk",
+                "2 tbsp toasted pumpkin seeds"
+            ],
+            PrepTimeMinutes: 40,
+            Servings: 4,
+            ImageUrl: "https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?auto=format&fit=crop&w=800&q=80",
+            CreatedAt: new DateTime(2026, 12, 7, 17, 30, 0, DateTimeKind.Utc),
+            AuthorEmail: "marco.rossi@recipebox.com",
+            CategoryName: "Soups",
+            Tags: ["Vegetarian", "Healthy", "Comfort Food", "One Pot"])
     ];
 
     public static async Task InitializeAsync(IServiceProvider serviceProvider)
