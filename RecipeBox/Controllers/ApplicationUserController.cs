@@ -29,7 +29,7 @@ public class ApplicationUserController : Controller
             return Challenge();
         }
 
-        var viewModel = await BuildProfileViewModelAsync(user, isOwnProfile: true);
+        var viewModel = await BuildProfileViewModelAsync(user, isOwnProfile: true, viewerUserId: user.Id);
         return View("Profile", viewModel);
     }
 
@@ -49,17 +49,19 @@ public class ApplicationUserController : Controller
         var currentUserId = _userManager.GetUserId(User);
         var isOwnProfile = string.Equals(currentUserId, user.Id, StringComparison.Ordinal);
 
-        var viewModel = await BuildProfileViewModelAsync(user, isOwnProfile);
+        var viewModel = await BuildProfileViewModelAsync(user, isOwnProfile, viewerUserId: currentUserId);
         return View("Profile", viewModel);
     }
 
     private async Task<UserProfileViewModel> BuildProfileViewModelAsync(
         ApplicationUser user,
-        bool isOwnProfile)
+        bool isOwnProfile,
+        string? viewerUserId)
     {
         var postedRecipes = await _db.Recipes
             .AsNoTracking()
             .Include(r => r.Category)
+            .Include(r => r.Votes)
             .Where(r => r.UserId == user.Id)
             .OrderByDescending(r => r.CreatedAt)
             .ToListAsync();
@@ -69,6 +71,9 @@ public class ApplicationUserController : Controller
             .Include(c => c.CollectionRecipes)
                 .ThenInclude(cr => cr.Recipe)
                     .ThenInclude(r => r!.Category)
+            .Include(c => c.CollectionRecipes)
+                .ThenInclude(cr => cr.Recipe)
+                    .ThenInclude(r => r!.Votes)
             .Where(c => c.UserId == user.Id);
 
         if (!isOwnProfile)
@@ -88,6 +93,7 @@ public class ApplicationUserController : Controller
             ProfileImageUrl = user.ProfileImageUrl,
             About = user.About,
             IsOwnProfile = isOwnProfile,
+            ViewerUserId = viewerUserId,
             PostedRecipes = postedRecipes,
             SavedCollections = savedCollections
         };

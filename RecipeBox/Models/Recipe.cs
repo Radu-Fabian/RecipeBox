@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace RecipeBox.Models;
 
@@ -46,6 +47,12 @@ public class Recipe : IValidatableObject{
     public ICollection<Vote>? Votes { get; set; }
     public ICollection<CollectionRecipe>? CollectionRecipes { get; set; }
     public ICollection<RecipeTag>? RecipeTags { get; set; }
+
+    [NotMapped]
+    public int LikesCount => Votes?.Count ?? 0;
+
+    public bool IsLikedBy(string? userId) =>
+        !string.IsNullOrEmpty(userId) && (Votes?.Any(v => v.UserId == userId) ?? false);
 
     // Automatic validation for the ingredients list (invoked with ModelState.IsValid)
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext){

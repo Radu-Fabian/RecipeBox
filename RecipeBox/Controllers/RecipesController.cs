@@ -76,6 +76,7 @@ public class RecipesController : Controller{
         ViewBag.SortBy = sortBy;
         ViewBag.CurrentPage = page;
         ViewBag.LastPage = lastPage;
+        ViewBag.CurrentUserId = LoggedUserId;
         await LoadCategoriesAsync(categoryId);
         return View(recipes);
     }
@@ -83,6 +84,7 @@ public class RecipesController : Controller{
     // POST: /Recipes/ToggleVote
     // Acorda vot (like) sau anuleaza votul existent (unlike)
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleVote(int recipeId, string? returnUrl = null){
         var recipe = await db.Recipes.FindAsync(recipeId);
         if( recipe is null )
@@ -90,11 +92,29 @@ public class RecipesController : Controller{
 
         var existingVote = await db.Votes
             .FirstOrDefaultAsync(v => v.RecipeId == recipeId && v.UserId == LoggedUserId);
-        if( existingVote is not null )
+
+        bool isLiked;
+        if( existingVote is not null ){
             db.Votes.Remove(existingVote);
-        else
+            isLiked = false;
+        }
+        else{
             db.Votes.Add(new Vote { RecipeId = recipeId, UserId = LoggedUserId! });
+            isLiked = true;
+        }
+
         await db.SaveChangesAsync();
+
+        bool isAjax = string.Equals(
+            Request.Headers.XRequestedWith,
+            "XMLHttpRequest",
+            StringComparison.OrdinalIgnoreCase);
+
+        if( isAjax ){
+            int likesCount = await db.Votes.CountAsync(v => v.RecipeId == recipeId);
+            return Json(new { recipeId, isLiked, likesCount });
+        }
+
         if( !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) )
             return Redirect(returnUrl);
         return RedirectToAction(nameof(Show), new { id = recipeId });

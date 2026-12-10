@@ -56,6 +56,9 @@ public class CollectionsController : Controller{
             .Include(c => c.CollectionRecipes)
                 .ThenInclude(cr => cr.Recipe)
                     .ThenInclude(r => r!.Category)
+            .Include(c => c.CollectionRecipes)
+                .ThenInclude(cr => cr.Recipe)
+                    .ThenInclude(r => r!.Votes)
             .FirstOrDefaultAsync(c => c.Id == id);
 
         if( collection is null )
@@ -68,6 +71,7 @@ public class CollectionsController : Controller{
         }
 
         ViewBag.IsOwner = isOwner;
+        ViewBag.CurrentUserId = LoggedUserId;
         return View(collection);
     }
 

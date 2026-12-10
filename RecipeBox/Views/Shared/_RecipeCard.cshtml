@@ -1,0 +1,119 @@
+@model RecipeBox.Models.RecipeCardViewModel
+
+@{
+    var recipe = Model.Recipe;
+    var likesCount = recipe.LikesCount;
+    var isLiked = Model.IsLiked;
+    var isAuthenticated = User.Identity != null && User.Identity.IsAuthenticated;
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var likeWord = likesCount == 1 ? "like" : "likes";
+}
+
+<div class="card recipe-card h-100 shadow-sm position-relative">
+    <!-- Recipe image or fallback placeholder -->
+    @if (!string.IsNullOrWhiteSpace(recipe.ImageUrl))
+    {
+        <img src="@recipe.ImageUrl" class="card-img-top recipe-card-img" alt="@recipe.Title" />
+    }
+    else
+    {
+        <div class="bg-light text-secondary d-flex align-items-center justify-content-center recipe-card-img">
+            No image
+        </div>
+    }
+
+    <div class="card-body d-flex flex-column">
+        @if (!string.IsNullOrWhiteSpace(recipe.Category?.Name))
+        {
+            <div class="mb-2">
+                <span class="badge bg-secondary">@recipe.Category.Name</span>
+            </div>
+        }
+
+        <h5 class="card-title mb-2">
+            <a asp-controller="Recipes"
+               asp-action="Show"
+               asp-route-id="@recipe.Id"
+               class="stretched-link text-decoration-none text-reset recipe-card-title">
+                @recipe.Title
+            </a>
+        </h5>
+
+        @if (Model.ShowDescription && !string.IsNullOrWhiteSpace(recipe.Description))
+        {
+            <p class="card-text text-muted small recipe-card-description mb-3">@recipe.Description</p>
+        }
+
+        <div class="mt-auto">
+            <p class="card-text text-muted mb-1">
+                Prep time: <strong>@recipe.PrepTimeMinutes min</strong>
+            </p>
+            <p class="card-text text-muted mb-0">
+                Servings: <strong>@recipe.Servings</strong>
+            </p>
+        </div>
+    </div>
+
+    <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+        <div class="recipe-card-action">
+            @if (isAuthenticated)
+            {
+                <form method="post"
+                      asp-controller="Recipes"
+                      asp-action="ToggleVote"
+                      class="js-recipe-like-form d-inline">
+                    <input type="hidden" name="recipeId" value="@recipe.Id" />
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <button type="submit"
+                            class="btn btn-sm recipe-like-btn @(isLiked ? "btn-danger is-liked" : "btn-outline-danger")"
+                            data-recipe-id="@recipe.Id"
+                            data-recipe-title="@recipe.Title"
+                            aria-pressed="@(isLiked ? "true" : "false")"
+                            aria-label="@(isLiked ? $"Unlike {recipe.Title} ({likesCount} {likeWord})" : $"Like {recipe.Title} ({likesCount} {likeWord})")"
+                            title="@(isLiked ? "Unlike recipe" : "Like recipe")">
+                        <svg class="recipe-like-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+                            <path class="js-like-heart-path"
+                                  d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                                  fill="@(isLiked ? "currentColor" : "none")"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linejoin="round" />
+                        </svg>
+                        <span class="js-like-count">@likesCount</span>
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a asp-area="Identity"
+                   asp-page="/Account/Login"
+                   asp-route-returnUrl="@returnUrl"
+                   class="btn btn-sm btn-outline-danger recipe-like-btn"
+                   title="Log in to like this recipe"
+                   aria-label="Log in to like @recipe.Title (@likesCount @likeWord)">
+                    <svg class="recipe-like-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linejoin="round" />
+                    </svg>
+                    <span>@likesCount</span>
+                </a>
+            }
+        </div>
+
+        @if (Model.RemoveFromCollectionId.HasValue)
+        {
+            <div class="recipe-card-action">
+                <form method="post" asp-controller="Collections" asp-action="RemoveRecipe" class="d-inline">
+                    <input type="hidden" name="collectionId" value="@Model.RemoveFromCollectionId.Value" />
+                    <input type="hidden" name="recipeId" value="@recipe.Id" />
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                        Remove
+                    </button>
+                </form>
+            </div>
+        }
+    </div>
+</div>

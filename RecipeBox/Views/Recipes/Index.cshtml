@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Recipes";
+    var currentUserId = ViewBag.CurrentUserId as string;
 }
 
 <div class="container mt-4">
@@ -53,54 +54,11 @@
         <div class="row row-cols-1 row-cols-md-3 g-4">
             @foreach( var recipe in Model ){
                 <div class="col">
-                    <div class="card h-100 shadow-sm">
-                        <!-- Recipe image or fallback placeholder -->
-                        @if( !string.IsNullOrEmpty(recipe.ImageUrl) ){
-                            <img src="@recipe.ImageUrl" class="card-img-top" alt="@recipe.Title"
-                                 style="height: 200px; object-fit: cover;" />
-                        }
-                        else{
-                            <div class="bg-light text-secondary d-flex align-items-center justify-content-center"
-                                 style="height: 200px;">
-                                No image
-                            </div>
-                        }
-
-                        <div class="card-body">
-                            <span class="badge bg-secondary mb-2">@recipe.Category?.Name</span>
-                            <h5 class="card-title">@recipe.Title</h5>
-                            <p class="card-text text-muted mb-1">
-                                Prep time: <strong>@recipe.PrepTimeMinutes min</strong>
-                            </p>
-                            <p class="card-text text-muted">
-                                Servings: <strong>@recipe.Servings</strong>
-                            </p>
-                        </div>
-
-                        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
-                            <!-- Vote count + quick Like/Unlike button -->
-                            @if( User.Identity != null && User.Identity.IsAuthenticated ){
-                                <form method="post" asp-controller="Recipes" asp-action="ToggleVote" class="d-inline">
-                                    <input type="hidden" name="recipeId" value="@recipe.Id" />
-                                    <input type="hidden" name="returnUrl" value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">
-                                        &#9829; @(recipe.Votes?.Count ?? 0)
-                                    </button>
-                                </form>
-                            }
-                            else{
-                                var voteCount = recipe.Votes?.Count ?? 0;
-                                <span class="text-danger fw-bold">
-                                    &#9829; @voteCount @(voteCount == 1 ? "vote" : "votes")
-                                </span>
-                            }
-
-                            <a asp-controller="Recipes" asp-action="Show" asp-route-id="@recipe.Id"
-                               class="btn btn-primary btn-sm">
-                                View Recipe
-                            </a>
-                        </div>
-                    </div>
+                    <partial name="_RecipeCard" model="new RecipeCardViewModel
+                    {
+                        Recipe = recipe,
+                        IsLiked = recipe.IsLikedBy(currentUserId)
+                    }" />
                 </div>
             }
         </div>
