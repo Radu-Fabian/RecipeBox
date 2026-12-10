@@ -10,6 +10,12 @@
                     ? "Recipes you create and publish will appear here."
                     : "This user hasn't posted any recipes yet.")
             </p>
+            @if (Model.IsOwnProfile)
+            {
+                <a asp-controller="Recipes" asp-action="New" class="btn btn-success btn-sm mt-3">
+                    + Add Recipe
+                </a>
+            }
         </div>
     </div>
 }

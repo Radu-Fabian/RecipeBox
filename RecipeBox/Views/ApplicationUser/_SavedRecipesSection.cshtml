@@ -10,6 +10,12 @@
                     ? "Recipes you save into your public or private collections will appear here."
                     : "This user has no public saved recipe collections to display.")
             </p>
+            @if (Model.IsOwnProfile)
+            {
+                <a asp-controller="Collections" asp-action="New" class="btn btn-success btn-sm mt-3">
+                    + New Collection
+                </a>
+            }
         </div>
     </div>
 }
