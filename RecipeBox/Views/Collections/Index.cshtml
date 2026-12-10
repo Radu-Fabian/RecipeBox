@@ -2,11 +2,12 @@
 
 @{
     ViewData["Title"] = "Collections";
+    var owner = ViewBag.Owner as RecipeBox.Models.ApplicationUser;
 }
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>@(ViewBag.IsOwner == true ? "My Collections" : $"{ViewBag.Owner.UserName}'s Collections")</h2>
+        <h2>@(ViewBag.IsOwner == true ? "My Collections" : $"{owner?.DisplayName ?? "User"}'s Collections")</h2>
         @if( ViewBag.IsOwner == true ){
             <a asp-controller="Collections" asp-action="New" class="btn btn-success">
                 + New Collection

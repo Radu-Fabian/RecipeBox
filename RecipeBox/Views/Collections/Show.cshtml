@@ -16,7 +16,10 @@
                 </span>
             </div>
             <p class="text-muted mb-0">
-                Created by @(Model.User?.UserName ?? "User")
+                Created by
+                <a asp-controller="ApplicationUser" asp-action="Show" asp-route-id="@Model.UserId">
+                    @(Model.User?.DisplayName ?? "User")
+                </a>
             </p>
         </div>
 
