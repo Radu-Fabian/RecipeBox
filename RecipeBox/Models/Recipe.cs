@@ -21,10 +21,12 @@ public class Recipe : IValidatableObject{
 
     [Required(ErrorMessage = "Prep time is required.")]
     [Range(1, 10000, ErrorMessage = "Prep time must be a positive integer (at least 1 minute).")]
+    [RegularExpression(@"^[1-9]\d*$", ErrorMessage = "Prep time must be a positive integer (at least 1 minute).")]
     public int PrepTimeMinutes { get; set; }
 
     [Required(ErrorMessage = "Servings count is required.")]
     [Range(1, 1000, ErrorMessage = "Servings must be a positive integer (at least 1 serving).")]
+    [RegularExpression(@"^[1-9]\d*$", ErrorMessage = "Servings must be a positive integer (at least 1 serving).")]
     public int Servings { get; set; }
 
     [StringLength(450, ErrorMessage = "Maximum length is 450 characters.")]

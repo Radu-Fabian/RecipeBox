@@ -2,25 +2,38 @@
 
 @{
     ViewData["Title"] = "Add Recipe";
+    var prepTimeValue = ViewData.ModelState.TryGetValue(nameof(Model.PrepTimeMinutes), out var prepEntry)
+        ? prepEntry.AttemptedValue
+        : (Model.PrepTimeMinutes > 0 ? Model.PrepTimeMinutes.ToString() : "");
+    var servingsValue = ViewData.ModelState.TryGetValue(nameof(Model.Servings), out var servingsEntry)
+        ? servingsEntry.AttemptedValue
+        : (Model.Servings > 0 ? Model.Servings.ToString() : "");
 }
 
 <div class="container mt-4" style="max-width: 800px;">
     <h2 class="mb-4">Add a New Recipe</h2>
 
-    <form method="post" asp-controller="Recipes" asp-action="New" enctype="multipart/form-data" class="card p-4 shadow-sm">
+    <form id="recipe-form" method="post" asp-controller="Recipes" asp-action="New" enctype="multipart/form-data" class="card p-4 shadow-sm">
+        <p class="text-muted small mb-3">
+            Fields marked with <span class="text-danger">*</span> are required.
+        </p>
         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
         <!-- 1. Recipe title -->
         <div class="mb-3">
-            <label asp-for="Title" class="form-label fw-bold">Recipe Title</label>
-            <input asp-for="Title" class="form-control" placeholder="e.g., Chocolate Cake" />
+            <label asp-for="Title" class="form-label fw-bold">
+                Recipe Title <span class="text-danger" aria-hidden="true">*</span>
+            </label>
+            <input asp-for="Title" class="form-control" placeholder="e.g., Chocolate Cake" required />
             <span asp-validation-for="Title" class="text-danger"></span>
         </div>
 
         <!-- 2. Category (dropdown) -->
         <div class="mb-3">
-            <label asp-for="CategoryId" class="form-label fw-bold">Category</label>
-            <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
+            <label asp-for="CategoryId" class="form-label fw-bold">
+                Category <span class="text-danger" aria-hidden="true">*</span>
+            </label>
+            <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select" required>
                 <option value="0">-- Select a category --</option>
             </select>
             <span asp-validation-for="CategoryId" class="text-danger"></span>
@@ -29,21 +42,45 @@
         <!-- 3. Prep time and servings -->
         <div class="row g-3 mb-3">
             <div class="col-md-6">
-                <label asp-for="PrepTimeMinutes" class="form-label fw-bold">Prep Time (minutes)</label>
-                <input asp-for="PrepTimeMinutes" type="number" min="1" class="form-control" />
+                <label asp-for="PrepTimeMinutes" class="form-label fw-bold">
+                    Prep Time (minutes) <span class="text-danger" aria-hidden="true">*</span>
+                </label>
+                <input asp-for="PrepTimeMinutes"
+                       type="number"
+                       min="1"
+                       max="10000"
+                       step="1"
+                       inputmode="numeric"
+                       value="@prepTimeValue"
+                       placeholder="e.g., 30"
+                       class="form-control"
+                       required />
                 <span asp-validation-for="PrepTimeMinutes" class="text-danger"></span>
             </div>
 
             <div class="col-md-6">
-                <label asp-for="Servings" class="form-label fw-bold">Servings</label>
-                <input asp-for="Servings" type="number" min="1" class="form-control" />
+                <label asp-for="Servings" class="form-label fw-bold">
+                    Servings <span class="text-danger" aria-hidden="true">*</span>
+                </label>
+                <input asp-for="Servings"
+                       type="number"
+                       min="1"
+                       max="1000"
+                       step="1"
+                       inputmode="numeric"
+                       value="@servingsValue"
+                       placeholder="e.g., 4"
+                       class="form-control"
+                       required />
                 <span asp-validation-for="Servings" class="text-danger"></span>
             </div>
         </div>
 
         <!-- 4. Dynamic ingredients list -->
         <div class="mb-3">
-            <label class="form-label fw-bold">Ingredients</label>
+            <label class="form-label fw-bold">
+                Ingredients <span class="text-danger" aria-hidden="true">*</span>
+            </label>
             <div id="ingredients-container" class="d-flex flex-column gap-2">
                 @if( Model.Ingredients != null && Model.Ingredients.Any() ){
                     foreach( var ingredient in Model.Ingredients ){
@@ -75,9 +112,11 @@
 
         <!-- 5. Preparation instructions -->
         <div class="mb-3">
-            <label asp-for="Description" class="form-label fw-bold">Instructions</label>
+            <label asp-for="Description" class="form-label fw-bold">
+                Description / Instructions <span class="text-danger" aria-hidden="true">*</span>
+            </label>
             <textarea asp-for="Description" rows="6" class="form-control"
-                      placeholder="Describe the preparation steps..."></textarea>
+                      placeholder="Describe the preparation steps..." required></textarea>
             <span asp-validation-for="Description" class="text-danger"></span>
         </div>
 
@@ -126,10 +165,73 @@
             `;
             container.appendChild(row);
         }
+
         function removeIngredient(button){
             const container = document.getElementById("ingredients-container");
             if( container.children.length > 1 )
                 button.parentElement.remove();
         }
+
+        (function () {
+            const form = document.getElementById("recipe-form");
+            const ingredientsContainer = document.getElementById("ingredients-container");
+            const positiveIntRegex = /^[1-9]\d*$/;
+
+            function setValidationMessage(fieldName, message) {
+                const span = form.querySelector(`[data-valmsg-for="${fieldName}"]`);
+                if (!span) return;
+                span.textContent = message;
+                span.classList.toggle("field-validation-error", Boolean(message));
+                span.classList.toggle("field-validation-valid", !message);
+            }
+
+            function validatePositiveIntegerInput(fieldName, maxValue, requiredMsg, invalidMsg) {
+                const input = form.querySelector(`[name="${fieldName}"]`);
+                if (!input) return true;
+                const raw = input.value.trim();
+                if (!raw) {
+                    setValidationMessage(fieldName, requiredMsg);
+                    return false;
+                }
+                if (!positiveIntRegex.test(raw) || Number(raw) > maxValue) {
+                    setValidationMessage(fieldName, invalidMsg);
+                    return false;
+                }
+                setValidationMessage(fieldName, "");
+                return true;
+            }
+
+            function validateIngredients() {
+                const inputs = Array.from(ingredientsContainer.querySelectorAll('input[name="Ingredients"]'));
+                const hasValidIngredient = inputs.some(i => i.value.trim().length > 0);
+                setValidationMessage("Ingredients", hasValidIngredient ? "" : "You must add at least one ingredient.");
+                return hasValidIngredient;
+            }
+
+            ingredientsContainer.addEventListener("input", function () {
+                const inputs = Array.from(ingredientsContainer.querySelectorAll('input[name="Ingredients"]'));
+                if (inputs.some(i => i.value.trim().length > 0)) {
+                    setValidationMessage("Ingredients", "");
+                }
+            });
+
+            form.addEventListener("submit", function (event) {
+                const prepValid = validatePositiveIntegerInput(
+                    "PrepTimeMinutes",
+                    10000,
+                    "Prep time is required.",
+                    "Prep time must be a positive integer (at least 1 minute).");
+                const servingsValid = validatePositiveIntegerInput(
+                    "Servings",
+                    1000,
+                    "Servings count is required.",
+                    "Servings must be a positive integer (at least 1 serving).");
+                const ingredientsValid = validateIngredients();
+
+                if (!prepValid || !servingsValid || !ingredientsValid) {
+                    event.preventDefault();
+                }
+            });
+        })();
     </script>
 }
