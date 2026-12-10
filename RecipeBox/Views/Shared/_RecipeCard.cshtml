@@ -65,7 +65,7 @@
                     <input type="hidden" name="recipeId" value="@recipe.Id" />
                     <input type="hidden" name="returnUrl" value="@returnUrl" />
                     <button type="submit"
-                            class="btn btn-sm recipe-like-btn @(isLiked ? "btn-danger is-liked" : "btn-outline-danger")"
+                            class="btn btn-sm recipe-like-btn js-recipe-like-btn @(isLiked ? "btn-danger is-liked" : "btn-outline-danger")"
                             data-recipe-id="@recipe.Id"
                             data-recipe-title="@recipe.Title"
                             aria-pressed="@(isLiked ? "true" : "false")"

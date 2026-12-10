@@ -40,10 +40,14 @@
             return;
         }
 
+        const button = form.querySelector(".js-recipe-like-btn");
+        if (!button) {
+            return;
+        }
+
         event.preventDefault();
 
-        const button = form.querySelector(".js-recipe-like-btn");
-        if (!button || button.disabled) {
+        if (button.disabled) {
             return;
         }
 
