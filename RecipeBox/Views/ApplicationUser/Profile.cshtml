@@ -58,7 +58,12 @@
 
                 @if (Model.IsOwnProfile)
                 {
-                    <div class="col-12 col-md-auto ms-md-auto">
+                    <div class="col-12 col-md-auto ms-md-auto d-flex flex-wrap gap-2">
+                        <a asp-controller="ApplicationUser"
+                           asp-action="Edit"
+                           class="btn btn-primary">
+                            Edit Profile
+                        </a>
                         <a asp-area="Identity"
                            asp-page="/Account/Manage/Index"
                            class="btn btn-outline-primary">

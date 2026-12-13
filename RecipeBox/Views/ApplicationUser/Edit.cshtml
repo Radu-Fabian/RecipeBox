@@ -1,0 +1,178 @@
+@model RecipeBox.Models.EditProfileViewModel
+@{
+    ViewData["Title"] = "Edit Profile";
+    var hasCurrentImage = !string.IsNullOrWhiteSpace(Model.CurrentProfileImageUrl);
+}
+
+<div class="container py-4" style="max-width: 720px;">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <h1 class="h3 mb-0">Edit Profile</h1>
+        <a asp-controller="ApplicationUser" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            Back to Profile
+        </a>
+    </div>
+
+    <form method="post"
+          asp-controller="ApplicationUser"
+          asp-action="Edit"
+          enctype="multipart/form-data"
+          class="card shadow-sm border-0">
+        <div class="card-body p-4">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <!-- Profile Picture Section -->
+            <div class="mb-4">
+                <label asp-for="ProfileImageFile" class="form-label fw-semibold"></label>
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-4">
+                    <div class="flex-shrink-0">
+                        <img id="profileImagePreview"
+                             src="@(hasCurrentImage ? Model.CurrentProfileImageUrl : string.Empty)"
+                             alt="Profile picture preview"
+                             class="profile-avatar rounded-circle border @(hasCurrentImage ? string.Empty : "d-none")" />
+                        <div id="profileAvatarFallback"
+                             class="profile-avatar profile-avatar-fallback rounded-circle d-flex align-items-center justify-content-center @(hasCurrentImage ? "d-none" : string.Empty)"
+                             aria-label="Profile initials">
+                            <span>@Model.Initials</span>
+                        </div>
+                    </div>
+
+                    <div class="flex-grow-1">
+                        <input asp-for="ProfileImageFile"
+                               type="file"
+                               accept=".jpg,.jpeg,.png,.webp,.gif,image/*"
+                               class="form-control"
+                               id="profileImageInput" />
+                        <div class="form-text">Accepted formats: JPG, PNG, WebP, GIF (max 5 MB).</div>
+                        <span asp-validation-for="ProfileImageFile" class="text-danger small d-block"></span>
+
+                        @if (hasCurrentImage)
+                        {
+                            <div class="form-check mt-2">
+                                <input asp-for="RemoveProfileImage" class="form-check-input" id="removeProfileImageCheckbox" />
+                                <label asp-for="RemoveProfileImage" class="form-check-label text-muted small"></label>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+
+            <!-- Name Fields -->
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="FirstName" class="form-label fw-semibold"></label>
+                    <input asp-for="FirstName" class="form-control" maxlength="450" />
+                    <span asp-validation-for="FirstName" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="LastName" class="form-label fw-semibold"></label>
+                    <input asp-for="LastName" class="form-control" maxlength="450" />
+                    <span asp-validation-for="LastName" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <!-- About Section -->
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-baseline">
+                    <label asp-for="About" class="form-label fw-semibold"></label>
+                    <span class="text-muted small" id="aboutCharCount">@((Model.About?.Length ?? 0)) / 450</span>
+                </div>
+                <textarea asp-for="About"
+                          rows="4"
+                          maxlength="450"
+                          class="form-control"
+                          id="aboutTextarea"
+                          placeholder="Tell others a bit about yourself and your cooking style..."></textarea>
+                <span asp-validation-for="About" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a asp-controller="ApplicationUser" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            "use strict";
+
+            const fileInput = document.getElementById("profileImageInput");
+            const removeCheckbox = document.getElementById("removeProfileImageCheckbox");
+            const previewImg = document.getElementById("profileImagePreview");
+            const fallbackEl = document.getElementById("profileAvatarFallback");
+            const originalImageUrl = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CurrentProfileImageUrl ?? string.Empty));
+            let activeObjectUrl = null;
+
+            function showImage(src) {
+                if (previewImg && fallbackEl) {
+                    previewImg.src = src;
+                    previewImg.classList.remove("d-none");
+                    fallbackEl.classList.add("d-none");
+                }
+            }
+
+            function showFallback() {
+                if (previewImg && fallbackEl) {
+                    previewImg.removeAttribute("src");
+                    previewImg.classList.add("d-none");
+                    fallbackEl.classList.remove("d-none");
+                }
+            }
+
+            if (fileInput) {
+                fileInput.addEventListener("change", function () {
+                    if (activeObjectUrl) {
+                        URL.revokeObjectURL(activeObjectUrl);
+                        activeObjectUrl = null;
+                    }
+
+                    const file = fileInput.files && fileInput.files[0];
+                    if (file) {
+                        if (removeCheckbox) {
+                            removeCheckbox.checked = false;
+                        }
+                        activeObjectUrl = URL.createObjectURL(file);
+                        showImage(activeObjectUrl);
+                    } else if (originalImageUrl && (!removeCheckbox || !removeCheckbox.checked)) {
+                        showImage(originalImageUrl);
+                    } else {
+                        showFallback();
+                    }
+                });
+            }
+
+            if (removeCheckbox) {
+                removeCheckbox.addEventListener("change", function () {
+                    if (removeCheckbox.checked) {
+                        if (fileInput) {
+                            fileInput.value = "";
+                        }
+                        if (activeObjectUrl) {
+                            URL.revokeObjectURL(activeObjectUrl);
+                            activeObjectUrl = null;
+                        }
+                        showFallback();
+                    } else if (originalImageUrl) {
+                        showImage(originalImageUrl);
+                    }
+                });
+            }
+
+            const aboutTextarea = document.getElementById("aboutTextarea");
+            const aboutCharCount = document.getElementById("aboutCharCount");
+            if (aboutTextarea && aboutCharCount) {
+                const updateCount = function () {
+                    aboutCharCount.textContent = `${aboutTextarea.value.length} / 450`;
+                };
+                aboutTextarea.addEventListener("input", updateCount);
+                updateCount();
+            }
+        })();
+    </script>
+}
