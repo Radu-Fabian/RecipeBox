@@ -355,8 +355,7 @@ namespace RecipeBox.Data.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasMaxLength(450)
-                        .HasColumnType("nvarchar(450)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ImageUrl")
                         .HasMaxLength(450)
@@ -374,11 +373,15 @@ namespace RecipeBox.Data.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasMaxLength(450)
-                        .HasColumnType("nvarchar(450)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("UserId")
                         .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("VideoUrl")
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
@@ -514,7 +517,7 @@ namespace RecipeBox.Data.Migrations
                         .IsRequired();
 
                     b.HasOne("RecipeBox.Models.Recipe", "Recipe")
-                        .WithMany()
+                        .WithMany("CollectionRecipes")
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -527,7 +530,7 @@ namespace RecipeBox.Data.Migrations
             modelBuilder.Entity("RecipeBox.Models.Comment", b =>
                 {
                     b.HasOne("RecipeBox.Models.Recipe", "Recipe")
-                        .WithMany()
+                        .WithMany("Comments")
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -565,7 +568,7 @@ namespace RecipeBox.Data.Migrations
             modelBuilder.Entity("RecipeBox.Models.RecipeTag", b =>
                 {
                     b.HasOne("RecipeBox.Models.Recipe", "Recipe")
-                        .WithMany()
+                        .WithMany("RecipeTags")
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -584,7 +587,7 @@ namespace RecipeBox.Data.Migrations
             modelBuilder.Entity("RecipeBox.Models.Vote", b =>
                 {
                     b.HasOne("RecipeBox.Models.Recipe", "Recipe")
-                        .WithMany()
+                        .WithMany("Votes")
                         .HasForeignKey("RecipeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -619,6 +622,17 @@ namespace RecipeBox.Data.Migrations
             modelBuilder.Entity("RecipeBox.Models.Collection", b =>
                 {
                     b.Navigation("CollectionRecipes");
+                });
+
+            modelBuilder.Entity("RecipeBox.Models.Recipe", b =>
+                {
+                    b.Navigation("CollectionRecipes");
+
+                    b.Navigation("Comments");
+
+                    b.Navigation("RecipeTags");
+
+                    b.Navigation("Votes");
                 });
 
             modelBuilder.Entity("RecipeBox.Models.Tag", b =>

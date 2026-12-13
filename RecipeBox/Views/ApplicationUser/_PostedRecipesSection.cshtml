@@ -19,26 +19,12 @@ else
         @foreach (var recipe in Model.PostedRecipes)
         {
             <div class="col">
-                <div class="card h-100 shadow-sm">
-                    @if (!string.IsNullOrWhiteSpace(recipe.ImageUrl))
-                    {
-                        <img src="@recipe.ImageUrl" class="card-img-top profile-recipe-img" alt="@recipe.Title" />
-                    }
-                    <div class="card-body d-flex flex-column">
-                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                            <h3 class="h5 card-title mb-0">@recipe.Title</h3>
-                            @if (recipe.Category is not null)
-                            {
-                                <span class="badge text-bg-light border">@recipe.Category.Name</span>
-                            }
-                        </div>
-                        <p class="card-text text-muted small flex-grow-1">@recipe.Description</p>
-                        <div class="d-flex justify-content-between text-muted small pt-2 border-top">
-                            <span>@recipe.PrepTimeMinutes min</span>
-                            <span>@recipe.Servings servings</span>
-                        </div>
-                    </div>
-                </div>
+                <partial name="_RecipeCard" model="new RecipeCardViewModel
+                {
+                    Recipe = recipe,
+                    IsLiked = recipe.IsLikedBy(Model.ViewerUserId),
+                    ShowDescription = true
+                }" />
             </div>
         }
     </div>

@@ -1,0 +1,68 @@
+@model RecipeBox.Models.Collection
+
+@{
+    ViewData["Title"] = Model.Name;
+    var currentUserId = ViewBag.CurrentUserId as string;
+    int? removeCollectionId = ViewBag.IsOwner == true ? Model.Id : null;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h2 class="mb-0">@Model.Name</h2>
+                <span class="badge @(Model.IsPublic ? "bg-success" : "bg-secondary")">
+                    @(Model.IsPublic ? "Public" : "Private")
+                </span>
+            </div>
+            <p class="text-muted mb-0">
+                Created by
+                <a asp-controller="ApplicationUser" asp-action="Show" asp-route-id="@Model.UserId">
+                    @(Model.User?.DisplayName ?? "User")
+                </a>
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+            @if( ViewBag.IsOwner == true ){
+                <a asp-controller="Collections" asp-action="Edit" asp-route-id="@Model.Id"
+                   class="btn btn-warning">
+                    Edit
+                </a>
+            }
+
+            @if( ViewBag.IsOwner == true || User.IsInRole("Admin") ){
+                <form method="post" asp-controller="Collections" asp-action="Delete" asp-route-id="@Model.Id"
+                      onsubmit="return confirm('Are you sure you want to delete this collection?');">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            }
+
+            <a asp-controller="Collections" asp-action="Index" asp-route-ownerId="@Model.UserId"
+               class="btn btn-outline-secondary">
+                Back to Collections
+            </a>
+        </div>
+    </div>
+
+    @if( Model.CollectionRecipes == null || !Model.CollectionRecipes.Any() ){
+        <div class="alert alert-info">
+            This collection doesn't contain any recipes yet.
+        </div>
+    }
+    else{
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            @foreach( var item in Model.CollectionRecipes ){
+                var recipe = item.Recipe!;
+                <div class="col">
+                    <partial name="_RecipeCard" model="new RecipeCardViewModel
+                    {
+                        Recipe = recipe,
+                        IsLiked = recipe.IsLikedBy(currentUserId),
+                        RemoveFromCollectionId = removeCollectionId
+                    }" />
+                </div>
+            }
+        </div>
+    }
+</div>

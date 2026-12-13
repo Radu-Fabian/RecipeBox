@@ -8,6 +8,7 @@ public class UserProfileViewModel
     public string? ProfileImageUrl { get; set; }
     public string? About { get; set; }
     public bool IsOwnProfile { get; set; }
+    public string? ViewerUserId { get; set; }
 
     public string FullName => $"{FirstName} {LastName}".Trim();
 
