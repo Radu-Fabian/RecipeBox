@@ -26,25 +26,18 @@ public class CollectionsController : Controller{
         if( string.IsNullOrEmpty(ownerId) ){
             if( LoggedUserId is null )
                 return Challenge(); // Redirectioneaza catre Login
-            ownerId = LoggedUserId;
+
+            return RedirectToAction("Index", "ApplicationUser", new { tab = "saved" });
         }
+
+        if( ownerId == LoggedUserId )
+            return RedirectToAction("Index", "ApplicationUser", new { tab = "saved" });
 
         var owner = await db.Users.FindAsync(ownerId);
         if( owner is null )
             return NotFound();
 
-        bool isOwner = (ownerId == LoggedUserId);
-        var query = db.Collections
-            .Include(c => c.CollectionRecipes)
-            .Where(c => c.UserId == ownerId);
-
-        if( !isOwner )
-            query = query.Where(c => c.IsPublic);
-
-        var collections = await query.OrderBy(c => c.Name).ToListAsync();
-        ViewBag.IsOwner = isOwner;
-        ViewBag.Owner = owner;
-        return View(collections);
+        return RedirectToAction("Show", "ApplicationUser", new { id = ownerId, tab = "saved" });
     }
 
     // GET: /Collections/Show/5
@@ -83,14 +76,17 @@ public class CollectionsController : Controller{
 
     // POST: /Collections/New
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> New(Collection collection){
         collection.UserId = LoggedUserId!;
+        ModelState.Remove(nameof(Collection.UserId));
 
         if( ModelState.IsValid ){
+            collection.Name = collection.Name.Trim();
             db.Collections.Add(collection);
             await db.SaveChangesAsync();
             TempData["message"] = "The collection has been created!";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "ApplicationUser", new { tab = "saved" });
         }
 
         return View(collection);
@@ -105,7 +101,7 @@ public class CollectionsController : Controller{
 
         if( collection.UserId != LoggedUserId ){
             TempData["message"] = "You do not have permission to edit this collection!";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "ApplicationUser", new { tab = "saved" });
         }
 
         return View(collection);
@@ -113,6 +109,7 @@ public class CollectionsController : Controller{
 
     // POST: /Collections/Edit/5
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Collection requestCollection){
         var collection = await db.Collections.FindAsync(id);
         if( collection is null )
@@ -120,17 +117,20 @@ public class CollectionsController : Controller{
 
         if( collection.UserId != LoggedUserId ){
             TempData["message"] = "You do not have permission to edit this collection!";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "ApplicationUser", new { tab = "saved" });
         }
 
+        ModelState.Remove(nameof(Collection.UserId));
+
         if( ModelState.IsValid ){
-            collection.Name = requestCollection.Name;
+            collection.Name = requestCollection.Name.Trim();
             collection.IsPublic = requestCollection.IsPublic;
             await db.SaveChangesAsync();
             TempData["message"] = "The collection has been updated!";
             return RedirectToAction(nameof(Show), new { id = collection.Id });
         }
 
+        requestCollection.Id = collection.Id;
         return View(requestCollection);
     }
 
@@ -143,13 +143,13 @@ public class CollectionsController : Controller{
 
         if( collection.UserId != LoggedUserId ){
             TempData["message"] = "You do not have permission to delete this collection!";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "ApplicationUser", new { tab = "saved" });
         }
 
         db.Collections.Remove(collection);
         await db.SaveChangesAsync();
         TempData["message"] = "The collection has been deleted!";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction("Index", "ApplicationUser", new { tab = "saved" });
     }
 
     // POST: /Collections/AddRecipe
@@ -187,7 +187,7 @@ public class CollectionsController : Controller{
 
         if( collection.UserId != LoggedUserId ){
             TempData["message"] = "You do not have permission to modify this collection!";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "ApplicationUser", new { tab = "saved" });
         }
 
         var collectionRecipe = await db.CollectionRecipes

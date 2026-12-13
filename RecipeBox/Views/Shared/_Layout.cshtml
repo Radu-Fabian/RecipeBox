@@ -23,15 +23,6 @@
                             <a class="nav-link text-dark" asp-controller="Recipes" asp-action="Index">Recipes</a>
                         </li>
 
-                        @if( User.Identity != null && User.Identity.IsAuthenticated ){
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Recipes" asp-action="New">Add Recipe</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Collections" asp-action="Index">My Collections</a>
-                            </li>
-                        }
-
                         @if( User.IsInRole(Roles.Admin) ){
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle text-dark fw-semibold"

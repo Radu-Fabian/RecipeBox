@@ -38,10 +38,18 @@
                 </form>
             }
 
-            <a asp-controller="Collections" asp-action="Index" asp-route-ownerId="@Model.UserId"
-               class="btn btn-outline-secondary">
-                Back to Collections
-            </a>
+            @if( ViewBag.IsOwner == true ){
+                <a asp-controller="ApplicationUser" asp-action="Index" asp-route-tab="saved"
+                   class="btn btn-outline-secondary">
+                    Back to Profile
+                </a>
+            }
+            else{
+                <a asp-controller="ApplicationUser" asp-action="Show" asp-route-id="@Model.UserId" asp-route-tab="saved"
+                   class="btn btn-outline-secondary">
+                    Back to Profile
+                </a>
+            }
         </div>
     </div>
 

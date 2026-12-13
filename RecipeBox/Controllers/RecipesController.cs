@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -137,8 +138,8 @@ public class RecipesController : Controller{
         if( recipe is null )
             return NotFound();
 
-        ViewBag.IsAuthor = (recipe.UserId == LoggedUserId);
-        ViewBag.IsAdmin = User.IsInRole("Admin");
+        ViewBag.IsAuthor = IsRecipeAuthor(recipe);
+        ViewBag.IsAdmin = User.IsInRole(Roles.Admin);
         ViewBag.HasVoted = LoggedUserId is not null && recipe.Votes!.Any(v => v.UserId == LoggedUserId);
 
         if( LoggedUserId is not null ){
@@ -160,30 +161,34 @@ public class RecipesController : Controller{
 
     // POST: /Recipes/New
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> New(Recipe recipe, IFormFile? imageFile, IFormFile? videoFile){
         recipe.UserId = LoggedUserId!;
         recipe.CreatedAt = DateTime.Now;
 
-        if( imageFile is not null && imageFile.Length > 0 ){
-            var savedImagePath = await SaveMediaFileAsync(imageFile, "images", [".jpg", ".jpeg", ".png", ".webp", ".gif"]);
-            if( savedImagePath is null )
-                ModelState.AddModelError(nameof(recipe.ImageUrl), "Invalid image format (accepted: jpg, png, webp, gif).");
-            else
-                recipe.ImageUrl = savedImagePath;
-        }
+        await ValidateRecipeSubmissionAsync(recipe);
 
-        if( videoFile is not null && videoFile.Length > 0 ){
-            var savedVideoPath = await SaveMediaFileAsync(videoFile, "videos", [".mp4", ".webm", ".ogg"]);
-            if( savedVideoPath is null )
-                ModelState.AddModelError(nameof(recipe.VideoUrl), "Invalid video format (accepted: mp4, webm, ogg).");
-            else
-                recipe.VideoUrl = savedVideoPath;
-        }
-        else if( !string.IsNullOrWhiteSpace(recipe.VideoUrl) ){
-            recipe.VideoUrl = NormalizeVideoUrl(recipe.VideoUrl);
-        }
+        bool hasImageFile = imageFile is not null && imageFile.Length > 0;
+        if( hasImageFile && !IsAllowedMediaFile(imageFile!, AllowedImageExtensions) )
+            ModelState.AddModelError(nameof(recipe.ImageUrl), "Invalid image format (accepted: jpg, png, webp, gif).");
+
+        bool hasVideoFile = videoFile is not null && videoFile.Length > 0;
+        if( hasVideoFile && !IsAllowedMediaFile(videoFile!, AllowedVideoExtensions) )
+            ModelState.AddModelError(nameof(recipe.VideoUrl), "Invalid video format (accepted: mp4, webm, ogg).");
 
         if( ModelState.IsValid ){
+            if( hasImageFile )
+                recipe.ImageUrl = await SaveMediaFileAsync(imageFile!, "images", AllowedImageExtensions);
+
+            if( hasVideoFile )
+                recipe.VideoUrl = await SaveMediaFileAsync(videoFile!, "videos", AllowedVideoExtensions);
+            else if( !string.IsNullOrWhiteSpace(recipe.VideoUrl) )
+                recipe.VideoUrl = NormalizeVideoUrl(recipe.VideoUrl);
+            else
+                recipe.VideoUrl = null;
+
+            recipe.Title = recipe.Title.Trim();
+            recipe.Description = recipe.Description.Trim();
             recipe.Ingredients = recipe.Ingredients
                 .Where(i => !string.IsNullOrWhiteSpace(i))
                 .Select(i => i.Trim())
@@ -206,7 +211,7 @@ public class RecipesController : Controller{
         if( recipe is null )
             return NotFound();
 
-        if( recipe.UserId != LoggedUserId ){
+        if( !IsRecipeAuthor(recipe) ){
             TempData["message"] = "You do not have permission to edit this recipe!";
             return RedirectToAction(nameof(Show), new { id = recipe.Id });
         }
@@ -217,40 +222,40 @@ public class RecipesController : Controller{
 
     // POST: /Recipes/Edit/5
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Recipe requestRecipe, IFormFile? imageFile, IFormFile? videoFile){
         var recipe = await db.Recipes.FindAsync(id);
         if( recipe is null )
             return NotFound();
 
-        if( recipe.UserId != LoggedUserId ){
+        if( !IsRecipeAuthor(recipe) ){
             TempData["message"] = "You do not have permission to edit this recipe!";
             return RedirectToAction(nameof(Show), new { id = recipe.Id });
         }
 
-        if( imageFile is not null && imageFile.Length > 0 ){
-            var savedImagePath = await SaveMediaFileAsync(imageFile, "images", [".jpg", ".jpeg", ".png", ".webp", ".gif"]);
-            if( savedImagePath is null )
-                ModelState.AddModelError(nameof(requestRecipe.ImageUrl), "Invalid image format (accepted: jpg, png, webp, gif).");
-            else
-                recipe.ImageUrl = savedImagePath;
-        }
+        await ValidateRecipeSubmissionAsync(requestRecipe);
 
-        if( videoFile is not null && videoFile.Length > 0 ){
-            var savedVideoPath = await SaveMediaFileAsync(videoFile, "videos", [".mp4", ".webm", ".ogg"]);
-            if( savedVideoPath is null )
-                ModelState.AddModelError(nameof(requestRecipe.VideoUrl), "Invalid video format (accepted: mp4, webm, ogg).");
-            else
-                recipe.VideoUrl = savedVideoPath;
-        }
-        else{
-            recipe.VideoUrl = string.IsNullOrWhiteSpace(requestRecipe.VideoUrl)
-                ? null
-                : NormalizeVideoUrl(requestRecipe.VideoUrl);
-        }
+        bool hasImageFile = imageFile is not null && imageFile.Length > 0;
+        if( hasImageFile && !IsAllowedMediaFile(imageFile!, AllowedImageExtensions) )
+            ModelState.AddModelError(nameof(requestRecipe.ImageUrl), "Invalid image format (accepted: jpg, png, webp, gif).");
+
+        bool hasVideoFile = videoFile is not null && videoFile.Length > 0;
+        if( hasVideoFile && !IsAllowedMediaFile(videoFile!, AllowedVideoExtensions) )
+            ModelState.AddModelError(nameof(requestRecipe.VideoUrl), "Invalid video format (accepted: mp4, webm, ogg).");
 
         if( ModelState.IsValid ){
-            recipe.Title = requestRecipe.Title;
-            recipe.Description = requestRecipe.Description;
+            if( hasImageFile )
+                recipe.ImageUrl = await SaveMediaFileAsync(imageFile!, "images", AllowedImageExtensions);
+
+            if( hasVideoFile )
+                recipe.VideoUrl = await SaveMediaFileAsync(videoFile!, "videos", AllowedVideoExtensions);
+            else
+                recipe.VideoUrl = string.IsNullOrWhiteSpace(requestRecipe.VideoUrl)
+                    ? null
+                    : NormalizeVideoUrl(requestRecipe.VideoUrl);
+
+            recipe.Title = requestRecipe.Title.Trim();
+            recipe.Description = requestRecipe.Description.Trim();
             recipe.Ingredients = requestRecipe.Ingredients
                 .Where(i => !string.IsNullOrWhiteSpace(i))
                 .Select(i => i.Trim())
@@ -271,15 +276,14 @@ public class RecipesController : Controller{
 
     // POST: /Recipes/Delete/5
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id){
         var recipe = await db.Recipes.FindAsync(id);
         if( recipe is null )
             return NotFound();
 
-        if( recipe.UserId != LoggedUserId && !User.IsInRole("Admin") ){
-            TempData["message"] = "You do not have permission to delete this recipe!";
-            return RedirectToAction(nameof(Show), new { id = recipe.Id });
-        }
+        if( !CanDeleteRecipe(recipe) )
+            return StatusCode(StatusCodes.Status403Forbidden);
 
         db.Recipes.Remove(recipe);
         await db.SaveChangesAsync();
@@ -287,7 +291,90 @@ public class RecipesController : Controller{
         return RedirectToAction(nameof(Index));
     }
 
-    // --- Metode ajutatoare private ---
+    // --- Private helper methods ---
+
+    private static readonly string[] AllowedImageExtensions = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
+    private static readonly string[] AllowedVideoExtensions = [".mp4", ".webm", ".ogg"];
+
+    private bool IsRecipeAuthor(Recipe recipe) =>
+        !string.IsNullOrEmpty(LoggedUserId) &&
+        string.Equals(recipe.UserId, LoggedUserId, StringComparison.Ordinal);
+
+    private bool CanDeleteRecipe(Recipe recipe) =>
+        IsRecipeAuthor(recipe) || User.IsInRole(Roles.Admin);
+
+    private async Task ValidateRecipeSubmissionAsync(Recipe recipe){
+        if( string.IsNullOrWhiteSpace(recipe.Title) )
+            EnsureFieldError(nameof(recipe.Title), "Recipe title is required.");
+
+        if( string.IsNullOrWhiteSpace(recipe.Description) )
+            EnsureFieldError(nameof(recipe.Description), "Instructions are required.");
+
+        if( recipe.CategoryId < 1 ){
+            EnsureFieldError(nameof(recipe.CategoryId), "Selecting a category is required.");
+        }
+        else if( !await db.Categories.AnyAsync(c => c.Id == recipe.CategoryId) ){
+            ReplaceFieldError(nameof(recipe.CategoryId), "Please select a valid category.");
+        }
+
+        if( recipe.Ingredients is null || !recipe.Ingredients.Any(i => !string.IsNullOrWhiteSpace(i)) )
+            EnsureFieldError(nameof(recipe.Ingredients), "You must add at least one ingredient.");
+
+        ValidatePositiveIntegerField(
+            nameof(recipe.PrepTimeMinutes),
+            10000,
+            recipe.PrepTimeMinutes,
+            "Prep time is required.",
+            "Prep time must be a positive integer (at least 1 minute).");
+
+        ValidatePositiveIntegerField(
+            nameof(recipe.Servings),
+            1000,
+            recipe.Servings,
+            "Servings count is required.",
+            "Servings must be a positive integer (at least 1 serving).");
+    }
+
+    private void ValidatePositiveIntegerField(
+        string fieldName,
+        int maxValue,
+        int boundValue,
+        string requiredErrorMessage,
+        string invalidErrorMessage){
+        if( Request is not null && Request.HasFormContentType && Request.Form.TryGetValue(fieldName, out var rawValues) ){
+            var raw = rawValues.ToString().Trim();
+            if( string.IsNullOrEmpty(raw) ){
+                ReplaceFieldError(fieldName, requiredErrorMessage);
+                return;
+            }
+
+            if( !int.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) || parsed < 1 || parsed > maxValue ){
+                ReplaceFieldError(fieldName, invalidErrorMessage);
+            }
+
+            return;
+        }
+
+        if( boundValue < 1 || boundValue > maxValue )
+            ReplaceFieldError(fieldName, invalidErrorMessage);
+    }
+
+    private void EnsureFieldError(string fieldName, string errorMessage){
+        if( !ModelState.TryGetValue(fieldName, out var entry) || entry.Errors.Count == 0 )
+            ModelState.AddModelError(fieldName, errorMessage);
+    }
+
+    private void ReplaceFieldError(string fieldName, string errorMessage){
+        if( ModelState.TryGetValue(fieldName, out var entry) )
+            entry.Errors.Clear();
+
+        ModelState.AddModelError(fieldName, errorMessage);
+    }
+
+    private static bool IsAllowedMediaFile(IFormFile file, string[] allowedExtensions){
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+        return allowedExtensions.Contains(extension);
+    }
 
     private async Task LoadCategoriesAsync(int? selectedCategoryId = null){
         var categories = await db.Categories.OrderBy(c => c.Name).ToListAsync();

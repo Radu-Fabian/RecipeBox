@@ -93,4 +93,74 @@
             button.disabled = false;
         }
     });
+
+    function syncSavedCollectionsToggleAll(container) {
+        if (!container) {
+            return;
+        }
+
+        const toggleAllBtn = container.querySelector(".js-saved-collections-toggle-all");
+        if (!toggleAllBtn) {
+            return;
+        }
+
+        const toggles = Array.from(container.querySelectorAll(".js-saved-collection-toggle"));
+        const allExpanded = toggles.length > 0 && toggles.every(function (btn) {
+            return btn.getAttribute("aria-expanded") === "true";
+        });
+
+        toggleAllBtn.textContent = allExpanded ? "Collapse all" : "Expand all";
+        toggleAllBtn.setAttribute("aria-expanded", allExpanded ? "true" : "false");
+    }
+
+    document.addEventListener("click", function (event) {
+        const toggleAllBtn = event.target.closest(".js-saved-collections-toggle-all");
+        if (!toggleAllBtn || !window.bootstrap || !window.bootstrap.Collapse) {
+            return;
+        }
+
+        const container = toggleAllBtn.closest(".js-saved-collections-container");
+        if (!container) {
+            return;
+        }
+
+        const toggles = Array.from(container.querySelectorAll(".js-saved-collection-toggle"));
+        const allExpanded = toggles.length > 0 && toggles.every(function (btn) {
+            return btn.getAttribute("aria-expanded") === "true";
+        });
+
+        const panels = container.querySelectorAll(".js-saved-collection-collapse");
+        panels.forEach(function (panel) {
+            const instance = window.bootstrap.Collapse.getOrCreateInstance(panel, { toggle: false });
+            if (allExpanded) {
+                instance.hide();
+            } else {
+                instance.show();
+            }
+        });
+
+        syncSavedCollectionsToggleAll(container);
+    });
+
+    ["show.bs.collapse", "hide.bs.collapse", "shown.bs.collapse", "hidden.bs.collapse"].forEach(function (eventName) {
+        document.addEventListener(eventName, function (event) {
+            const panel = event.target;
+            if (!panel || !panel.classList || !panel.classList.contains("js-saved-collection-collapse")) {
+                return;
+            }
+
+            const container = panel.closest(".js-saved-collections-container");
+            if (!container) {
+                return;
+            }
+
+            if (eventName === "show.bs.collapse" || eventName === "hide.bs.collapse") {
+                queueMicrotask(function () {
+                    syncSavedCollectionsToggleAll(container);
+                });
+            } else {
+                syncSavedCollectionsToggleAll(container);
+            }
+        });
+    });
 })();

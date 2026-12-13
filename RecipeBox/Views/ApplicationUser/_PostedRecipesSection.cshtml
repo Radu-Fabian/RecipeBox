@@ -10,12 +10,30 @@
                     ? "Recipes you create and publish will appear here."
                     : "This user hasn't posted any recipes yet.")
             </p>
+            @if (Model.IsOwnProfile)
+            {
+                <a asp-controller="Recipes" asp-action="New" class="btn btn-success btn-sm mt-3">
+                    + Add Recipe
+                </a>
+            }
         </div>
     </div>
 }
 else
 {
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @if (Model.IsOwnProfile)
+    {
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <span class="text-muted small">
+                @Model.PostedRecipes.Count @(Model.PostedRecipes.Count == 1 ? "recipe" : "recipes")
+            </span>
+            <a asp-controller="Recipes" asp-action="New" class="btn btn-success btn-sm">
+                + Add Recipe
+            </a>
+        </div>
+    }
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-4">
         @foreach (var recipe in Model.PostedRecipes)
         {
             <div class="col">

@@ -10,58 +10,122 @@
                     ? "Recipes you save into your public or private collections will appear here."
                     : "This user has no public saved recipe collections to display.")
             </p>
+            @if (Model.IsOwnProfile)
+            {
+                <a asp-controller="Collections" asp-action="New" class="btn btn-success btn-sm mt-3">
+                    + New Collection
+                </a>
+            }
         </div>
     </div>
 }
 else
 {
-    <div class="d-flex flex-column gap-4">
-        @foreach (var collection in Model.SavedCollections)
+    <div class="js-saved-collections-container">
+        @if (Model.IsOwnProfile || Model.SavedCollections.Count > 1)
         {
-            var recipes = collection.CollectionRecipes
-                .Where(cr => cr.Recipe is not null)
-                .Select(cr => cr.Recipe!)
-                .ToList();
-
-            <div class="card shadow-sm">
-                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <h3 class="h5 mb-0">@collection.Name</h3>
-                        @if (collection.IsPublic)
-                        {
-                            <span class="badge bg-success-subtle text-success border border-success-subtle">Public</span>
-                        }
-                        else if (Model.IsOwnProfile)
-                        {
-                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Private</span>
-                        }
-                    </div>
-                    <span class="text-muted small">@recipes.Count @(recipes.Count == 1 ? "recipe" : "recipes")</span>
-                </div>
-
-                <div class="card-body">
-                    @if (recipes.Count == 0)
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <span class="text-muted small">
+                    @Model.SavedCollections.Count @(Model.SavedCollections.Count == 1 ? "collection" : "collections")
+                </span>
+                <div class="d-flex align-items-center gap-2">
+                    @if (Model.SavedCollections.Count > 1)
                     {
-                        <p class="text-muted fst-italic mb-0">This collection doesn't contain any recipes yet.</p>
+                        <button type="button"
+                                class="btn btn-outline-secondary btn-sm js-saved-collections-toggle-all"
+                                aria-expanded="false">
+                            Expand all
+                        </button>
                     }
-                    else
+                    @if (Model.IsOwnProfile)
                     {
-                        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
-                            @foreach (var recipe in recipes)
-                            {
-                                <div class="col">
-                                    <partial name="_RecipeCard" model="new RecipeCardViewModel
-                                    {
-                                        Recipe = recipe,
-                                        IsLiked = recipe.IsLikedBy(Model.ViewerUserId),
-                                        ShowDescription = true
-                                    }" />
-                                </div>
-                            }
-                        </div>
+                        <a asp-controller="Collections" asp-action="New" class="btn btn-success btn-sm">
+                            + New Collection
+                        </a>
                     }
                 </div>
             </div>
         }
+
+        <div class="d-flex flex-column gap-3">
+            @foreach (var collection in Model.SavedCollections)
+            {
+                var recipes = collection.CollectionRecipes
+                    .Where(cr => cr.Recipe is not null)
+                    .Select(cr => cr.Recipe!)
+                    .ToList();
+                var collapseId = $"saved-collection-{collection.Id}";
+
+                <div class="card shadow-sm saved-collection-card">
+                    <div class="card-header bg-white border-0 p-0 d-flex align-items-stretch saved-collection-header">
+                        <h3 class="flex-grow-1 min-w-0 mb-0 fs-6 fw-normal">
+                            <button type="button"
+                                    class="saved-collection-toggle js-saved-collection-toggle d-flex justify-content-between align-items-center gap-3 w-100 h-100 px-3 py-3 text-start"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#@collapseId"
+                                    aria-expanded="false"
+                                    aria-controls="@collapseId">
+                                <span class="d-flex align-items-center flex-wrap gap-2 min-w-0">
+                                    <span class="h5 mb-0 text-break">@collection.Name</span>
+                                    @if (collection.IsPublic)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Public</span>
+                                    }
+                                    else if (Model.IsOwnProfile)
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Private</span>
+                                    }
+                                </span>
+
+                                <span class="d-flex align-items-center gap-2 flex-shrink-0">
+                                    <span class="text-muted small">@recipes.Count @(recipes.Count == 1 ? "recipe" : "recipes")</span>
+                                    <svg class="saved-collection-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                        <path d="M3.5 6L8 10.5L12.5 6"
+                                              stroke="currentColor"
+                                              stroke-width="1.75"
+                                              stroke-linecap="round"
+                                              stroke-linejoin="round" />
+                                    </svg>
+                                </span>
+                            </button>
+                        </h3>
+
+                        <div class="d-flex align-items-center pe-3 ps-2 flex-shrink-0">
+                            <a asp-controller="Collections"
+                               asp-action="Show"
+                               asp-route-id="@collection.Id"
+                               class="btn btn-outline-primary btn-sm">
+                                Open
+                            </a>
+                        </div>
+                    </div>
+
+                    <div id="@collapseId" class="collapse js-saved-collection-collapse">
+                        <div class="card-body border-top">
+                            @if (recipes.Count == 0)
+                            {
+                                <p class="text-muted fst-italic mb-0">This collection doesn't contain any recipes yet.</p>
+                            }
+                            else
+                            {
+                                <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+                                    @foreach (var recipe in recipes)
+                                    {
+                                        <div class="col">
+                                            <partial name="_RecipeCard" model="new RecipeCardViewModel
+                                            {
+                                                Recipe = recipe,
+                                                IsLiked = recipe.IsLikedBy(Model.ViewerUserId),
+                                                ShowDescription = true
+                                            }" />
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
     </div>
 }

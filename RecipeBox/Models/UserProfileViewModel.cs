@@ -9,6 +9,7 @@ public class UserProfileViewModel
     public string? About { get; set; }
     public bool IsOwnProfile { get; set; }
     public string? ViewerUserId { get; set; }
+    public string ActiveTab { get; set; } = "posted";
 
     public string FullName => $"{FirstName} {LastName}".Trim();
 

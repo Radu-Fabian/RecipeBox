@@ -23,10 +23,19 @@ public class CommentsController : Controller
     // POST: /Comments/New
     // Formularul se afla direct in pagina retetei (Views/Recipes/Show.cshtml)
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> New(Comment comment)
     {
         comment.UserId = _userManager.GetUserId(User)!;
         comment.CreatedAt = DateTime.Now;
+        comment.Content = comment.Content?.Trim() ?? string.Empty;
+        ModelState.Remove(nameof(Comment.UserId));
+
+        if (string.IsNullOrWhiteSpace(comment.Content) &&
+            !(ModelState.TryGetValue(nameof(Comment.Content), out var contentEntry) && contentEntry.Errors.Count > 0))
+        {
+            ModelState.AddModelError(nameof(Comment.Content), "Comment content is required.");
+        }
 
         if (ModelState.IsValid)
         {
@@ -57,6 +66,7 @@ public class CommentsController : Controller
     // POST: /Comments/Edit/5
     // Salveaza noul continut al comentariului
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Comment requestComment)
     {
         var comment = await db.Comments.FindAsync(id);
@@ -68,6 +78,15 @@ public class CommentsController : Controller
             return RedirectToAction("Show", "Recipes", new { id = comment.RecipeId });
         }
 
+        requestComment.Content = requestComment.Content?.Trim() ?? string.Empty;
+        ModelState.Remove(nameof(Comment.UserId));
+
+        if (string.IsNullOrWhiteSpace(requestComment.Content) &&
+            !(ModelState.TryGetValue(nameof(Comment.Content), out var contentEntry) && contentEntry.Errors.Count > 0))
+        {
+            ModelState.AddModelError(nameof(Comment.Content), "Comment content is required.");
+        }
+
         if (ModelState.IsValid) {
             comment.Content = requestComment.Content;
             await db.SaveChangesAsync();
@@ -75,7 +94,8 @@ public class CommentsController : Controller
             return RedirectToAction("Show", "Recipes", new { id = comment.RecipeId });
         }
 
-        // Pastram RecipeId pe obiectul intors in View in caz ca ai un buton "Inapoi la reteta"
+        // Pastram Id si RecipeId pe obiectul intors in View in caz ca re-randam formularul
+        requestComment.Id = comment.Id;
         requestComment.RecipeId = comment.RecipeId;
         return View(requestComment);
     }
