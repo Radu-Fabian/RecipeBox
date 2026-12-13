@@ -26,6 +26,10 @@ html {
   text-align: start;
 }
 
+.auth-form-container {
+  max-width: 440px;
+}
+
 .profile-avatar {
   width: 112px;
   height: 112px;
