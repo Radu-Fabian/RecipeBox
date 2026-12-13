@@ -83,10 +83,13 @@ public class CollectionsController : Controller{
 
     // POST: /Collections/New
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> New(Collection collection){
         collection.UserId = LoggedUserId!;
+        ModelState.Remove(nameof(Collection.UserId));
 
         if( ModelState.IsValid ){
+            collection.Name = collection.Name.Trim();
             db.Collections.Add(collection);
             await db.SaveChangesAsync();
             TempData["message"] = "The collection has been created!";
@@ -113,6 +116,7 @@ public class CollectionsController : Controller{
 
     // POST: /Collections/Edit/5
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Collection requestCollection){
         var collection = await db.Collections.FindAsync(id);
         if( collection is null )
@@ -123,14 +127,17 @@ public class CollectionsController : Controller{
             return RedirectToAction(nameof(Index));
         }
 
+        ModelState.Remove(nameof(Collection.UserId));
+
         if( ModelState.IsValid ){
-            collection.Name = requestCollection.Name;
+            collection.Name = requestCollection.Name.Trim();
             collection.IsPublic = requestCollection.IsPublic;
             await db.SaveChangesAsync();
             TempData["message"] = "The collection has been updated!";
             return RedirectToAction(nameof(Show), new { id = collection.Id });
         }
 
+        requestCollection.Id = collection.Id;
         return View(requestCollection);
     }
 
