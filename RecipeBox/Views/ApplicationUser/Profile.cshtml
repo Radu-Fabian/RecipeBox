@@ -4,142 +4,139 @@
     var isSavedTabActive = string.Equals(Model.ActiveTab, "saved", StringComparison.OrdinalIgnoreCase);
 }
 
-<div class="container py-4">
-    <!-- Profile Header Card -->
-    <div class="card shadow-sm border-0 mb-4">
-        <div class="card-body p-4">
-            <div class="row align-items-center g-4">
-                <div class="col-auto">
-                    @if (!string.IsNullOrWhiteSpace(Model.ProfileImageUrl))
-                    {
-                        <img src="@Model.ProfileImageUrl"
-                             alt="@Model.FullName profile picture"
-                             class="profile-avatar rounded-circle border" />
-                    }
-                    else
-                    {
-                        <div class="profile-avatar profile-avatar-fallback rounded-circle d-flex align-items-center justify-content-center"
-                             aria-label="Profile initials">
-                            <span>@Model.Initials</span>
+<div class="py-4 profile-page">
+    <div class="row g-4 align-items-start">
+        <!-- Left Vertical Profile Sidebar -->
+        <aside class="col-12 col-lg-4 col-xl-3 profile-sidebar">
+            <div class="card shadow-sm profile-sidebar-card">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 d-lg-block mb-3">
+                        <div class="flex-shrink-0 mb-lg-3">
+                            @if (!string.IsNullOrWhiteSpace(Model.ProfileImageUrl))
+                            {
+                                <img src="@Model.ProfileImageUrl"
+                                     alt="@Model.FullName profile picture"
+                                     class="profile-sidebar-avatar rounded-circle border" />
+                            }
+                            else
+                            {
+                                <div class="profile-sidebar-avatar profile-avatar-fallback profile-sidebar-avatar-fallback rounded-circle border d-flex align-items-center justify-content-center"
+                                     aria-label="Profile initials">
+                                    <span>@Model.Initials</span>
+                                </div>
+                            }
                         </div>
-                    }
-                </div>
 
-                <div class="col">
-                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                        <h1 class="h3 mb-0">
-                            @(string.IsNullOrWhiteSpace(Model.FullName) ? "Unnamed User" : Model.FullName)
-                        </h1>
-                        @if (Model.IsOwnProfile)
+                        <div class="min-w-0">
+                            <h1 class="h4 fw-bold mb-1 text-break">
+                                @(string.IsNullOrWhiteSpace(Model.FullName) ? "Unnamed User" : Model.FullName)
+                            </h1>
+                            @if (Model.IsOwnProfile)
+                            {
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">My Profile</span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- About Section -->
+                    <div class="mb-3">
+                        <h2 class="h6 text-uppercase text-muted fw-semibold small mb-1">About</h2>
+                        @if (!string.IsNullOrWhiteSpace(Model.About))
                         {
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">My Profile</span>
+                            <p class="mb-0 profile-about-text text-break">@Model.About</p>
+                        }
+                        else
+                        {
+                            <p class="text-muted fst-italic small mb-0">
+                                @(Model.IsOwnProfile
+                                    ? "You haven't added an about section yet."
+                                    : "This user hasn't added an about section yet.")
+                            </p>
                         }
                     </div>
 
-                    <div class="row row-cols-auto g-3 text-muted small mb-3">
-                        <div class="col">
-                            <span class="fw-semibold text-dark">First Name:</span>
-                            @(string.IsNullOrWhiteSpace(Model.FirstName) ? "—" : Model.FirstName)
+                    @if (Model.IsOwnProfile)
+                    {
+                        <div class="d-grid gap-2 mb-3">
+                            <a asp-controller="ApplicationUser"
+                               asp-action="Edit"
+                               class="btn btn-primary btn-sm">
+                                Edit Profile
+                            </a>
+                            <a asp-area="Identity"
+                               asp-page="/Account/Manage/Index"
+                               class="btn btn-outline-primary btn-sm">
+                                Manage Account
+                            </a>
                         </div>
-                        <div class="col">
-                            <span class="fw-semibold text-dark">Last Name:</span>
-                            @(string.IsNullOrWhiteSpace(Model.LastName) ? "—" : Model.LastName)
-                        </div>
-                    </div>
+                    }
 
-                    <div class="d-flex flex-wrap gap-3">
-                        <span class="badge rounded-pill text-bg-light border px-3 py-2">
-                            <strong>@Model.PostedRecipes.Count</strong> Posted Recipes
-                        </span>
-                        <span class="badge rounded-pill text-bg-light border px-3 py-2">
-                            <strong>@Model.SavedRecipesCount</strong> Saved Recipes
-                        </span>
+                    <hr class="my-3" />
+
+                    <!-- Profile Stats -->
+                    <div class="d-flex flex-wrap flex-lg-column gap-2 small text-muted profile-stats">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-semibold text-dark">@Model.PostedRecipes.Count</span>
+                            <span>@(Model.PostedRecipes.Count == 1 ? "Posted Recipe" : "Posted Recipes")</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-semibold text-dark">@Model.SavedRecipesCount</span>
+                            <span>@(Model.SavedRecipesCount == 1 ? "Saved Recipe" : "Saved Recipes")</span>
+                        </div>
                     </div>
                 </div>
-
-                @if (Model.IsOwnProfile)
-                {
-                    <div class="col-12 col-md-auto ms-md-auto d-flex flex-wrap gap-2">
-                        <a asp-controller="ApplicationUser"
-                           asp-action="Edit"
-                           class="btn btn-primary">
-                            Edit Profile
-                        </a>
-                        <a asp-area="Identity"
-                           asp-page="/Account/Manage/Index"
-                           class="btn btn-outline-primary">
-                            Manage Account
-                        </a>
-                    </div>
-                }
             </div>
+        </aside>
 
-            <hr class="my-4" />
+        <!-- Right Content Column (Posted Recipes & Saved Collections) -->
+        <section class="col-12 col-lg-8 col-xl-9 profile-content">
+            <!-- Extensible Profile Sections Tabs -->
+            <ul class="nav nav-tabs mb-4" id="profileTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link @(!isSavedTabActive ? "active" : string.Empty)"
+                            id="posted-recipes-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#posted-recipes-pane"
+                            type="button"
+                            role="tab"
+                            aria-controls="posted-recipes-pane"
+                            aria-selected="@(!isSavedTabActive ? "true" : "false")">
+                        Posted Recipes
+                        <span class="badge rounded-pill text-bg-secondary ms-1">@Model.PostedRecipes.Count</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link @(isSavedTabActive ? "active" : string.Empty)"
+                            id="saved-recipes-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#saved-recipes-pane"
+                            type="button"
+                            role="tab"
+                            aria-controls="saved-recipes-pane"
+                            aria-selected="@(isSavedTabActive ? "true" : "false")">
+                        Saved Collections
+                        <span class="badge rounded-pill text-bg-secondary ms-1">@Model.SavedCollections.Count</span>
+                    </button>
+                </li>
+            </ul>
 
-            <!-- About Section -->
-            <div>
-                <h2 class="h6 text-uppercase text-muted fw-semibold mb-2">About</h2>
-                @if (!string.IsNullOrWhiteSpace(Model.About))
-                {
-                    <p class="mb-0 profile-about-text">@Model.About</p>
-                }
-                else
-                {
-                    <p class="text-muted fst-italic mb-0">
-                        @(Model.IsOwnProfile
-                            ? "You haven't added an about section yet."
-                            : "This user hasn't added an about section yet.")
-                    </p>
-                }
+            <div class="tab-content" id="profileTabsContent">
+                <div class="tab-pane fade @(!isSavedTabActive ? "show active" : string.Empty)"
+                     id="posted-recipes-pane"
+                     role="tabpanel"
+                     aria-labelledby="posted-recipes-tab"
+                     tabindex="0">
+                    <partial name="_PostedRecipesSection" model="Model" />
+                </div>
+
+                <div class="tab-pane fade @(isSavedTabActive ? "show active" : string.Empty)"
+                     id="saved-recipes-pane"
+                     role="tabpanel"
+                     aria-labelledby="saved-recipes-tab"
+                     tabindex="0">
+                    <partial name="_SavedRecipesSection" model="Model" />
+                </div>
             </div>
-        </div>
-    </div>
-
-    <!-- Extensible Profile Sections Tabs -->
-    <ul class="nav nav-tabs mb-4" id="profileTabs" role="tablist">
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(!isSavedTabActive ? "active" : string.Empty)"
-                    id="posted-recipes-tab"
-                    data-bs-toggle="tab"
-                    data-bs-target="#posted-recipes-pane"
-                    type="button"
-                    role="tab"
-                    aria-controls="posted-recipes-pane"
-                    aria-selected="@(!isSavedTabActive ? "true" : "false")">
-                Posted Recipes
-                <span class="badge rounded-pill text-bg-secondary ms-1">@Model.PostedRecipes.Count</span>
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(isSavedTabActive ? "active" : string.Empty)"
-                    id="saved-recipes-tab"
-                    data-bs-toggle="tab"
-                    data-bs-target="#saved-recipes-pane"
-                    type="button"
-                    role="tab"
-                    aria-controls="saved-recipes-pane"
-                    aria-selected="@(isSavedTabActive ? "true" : "false")">
-                Saved Collections
-                <span class="badge rounded-pill text-bg-secondary ms-1">@Model.SavedCollections.Count</span>
-            </button>
-        </li>
-    </ul>
-
-    <div class="tab-content" id="profileTabsContent">
-        <div class="tab-pane fade @(!isSavedTabActive ? "show active" : string.Empty)"
-             id="posted-recipes-pane"
-             role="tabpanel"
-             aria-labelledby="posted-recipes-tab"
-             tabindex="0">
-            <partial name="_PostedRecipesSection" model="Model" />
-        </div>
-
-        <div class="tab-pane fade @(isSavedTabActive ? "show active" : string.Empty)"
-             id="saved-recipes-pane"
-             role="tabpanel"
-             aria-labelledby="saved-recipes-tab"
-             tabindex="0">
-            <partial name="_SavedRecipesSection" model="Model" />
-        </div>
+        </section>
     </div>
 </div>
