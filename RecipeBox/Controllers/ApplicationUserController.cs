@@ -28,7 +28,7 @@ public class ApplicationUserController : Controller
     }
 
     [Authorize]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? tab = null)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user is null)
@@ -36,11 +36,11 @@ public class ApplicationUserController : Controller
             return Challenge();
         }
 
-        var viewModel = await BuildProfileViewModelAsync(user, isOwnProfile: true, viewerUserId: user.Id);
+        var viewModel = await BuildProfileViewModelAsync(user, isOwnProfile: true, viewerUserId: user.Id, activeTab: tab);
         return View("Profile", viewModel);
     }
 
-    public async Task<IActionResult> Show(string id)
+    public async Task<IActionResult> Show(string id, string? tab = null)
     {
         if (string.IsNullOrWhiteSpace(id))
         {
@@ -56,7 +56,7 @@ public class ApplicationUserController : Controller
         var currentUserId = _userManager.GetUserId(User);
         var isOwnProfile = string.Equals(currentUserId, user.Id, StringComparison.Ordinal);
 
-        var viewModel = await BuildProfileViewModelAsync(user, isOwnProfile, viewerUserId: currentUserId);
+        var viewModel = await BuildProfileViewModelAsync(user, isOwnProfile, viewerUserId: currentUserId, activeTab: tab);
         return View("Profile", viewModel);
     }
 
@@ -187,7 +187,8 @@ public class ApplicationUserController : Controller
     private async Task<UserProfileViewModel> BuildProfileViewModelAsync(
         ApplicationUser user,
         bool isOwnProfile,
-        string? viewerUserId)
+        string? viewerUserId,
+        string? activeTab = null)
     {
         var postedRecipes = await _db.Recipes
             .AsNoTracking()
@@ -225,6 +226,7 @@ public class ApplicationUserController : Controller
             About = user.About,
             IsOwnProfile = isOwnProfile,
             ViewerUserId = viewerUserId,
+            ActiveTab = string.Equals(activeTab, "saved", StringComparison.OrdinalIgnoreCase) ? "saved" : "posted",
             PostedRecipes = postedRecipes,
             SavedCollections = savedCollections
         };
