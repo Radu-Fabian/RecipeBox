@@ -1,9 +1,17 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var isRecipesActive = string.Equals(currentController, "Recipes", StringComparison.OrdinalIgnoreCase);
+    var isAdminActive = string.Equals(currentController, "Categories", StringComparison.OrdinalIgnoreCase);
+}
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - RecipeBox</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:wght@600;700&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/RecipeBox.styles.css" asp-append-version="true" />
@@ -11,7 +19,7 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">RecipeBox</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
@@ -21,12 +29,12 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Recipes" asp-action="Index">Recipes</a>
+                            <a class="nav-link @(isRecipesActive ? "active" : string.Empty)" asp-controller="Recipes" asp-action="Index">Recipes</a>
                         </li>
 
                         @if( User.IsInRole(Roles.Admin) ){
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle text-dark fw-semibold"
+                                <a class="nav-link dropdown-toggle fw-semibold @(isAdminActive ? "active" : string.Empty)"
                                    href="#"
                                    id="adminNavDropdown"
                                    role="button"

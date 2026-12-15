@@ -26,7 +26,6 @@ public class RecipesController : Controller{
         _env = env;
     }
 
-    // GET: /Recipes/Index?search=ciocol&categoryId=2&sortBy=popular&page=1
     [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> Index(string? search, int? categoryId, string sortBy = "recent", int page = 1){
@@ -37,7 +36,6 @@ public class RecipesController : Controller{
             .Include(r => r.Votes)
             .AsQueryable();
 
-        // 1. Cautare partiala in titlu, descriere, ingrediente si numele categoriei
         if( !string.IsNullOrWhiteSpace(search) ){
             search = search.Trim();
             query = query.Where(r =>
@@ -48,16 +46,13 @@ public class RecipesController : Controller{
             );
         }
 
-        // 2. Filtrare optionala dupa categorie
         if( categoryId.HasValue && categoryId.Value > 0 )
             query = query.Where(r => r.CategoryId == categoryId.Value);
 
-        // 3. Ordonare: cele mai populare (dupa voturi) sau cele mai recente
         query = sortBy == "popular"
             ? query.OrderByDescending(r => r.Votes!.Count).ThenByDescending(r => r.CreatedAt)
             : query.OrderByDescending(r => r.CreatedAt);
 
-        // 4. Paginare
         int totalItems = await query.CountAsync();
         int lastPage = (int)Math.Ceiling((double)totalItems / perPage);
         if( lastPage < 1 )
@@ -82,8 +77,6 @@ public class RecipesController : Controller{
         return View(recipes);
     }
 
-    // POST: /Recipes/ToggleVote
-    // Acorda vot (like) sau anuleaza votul existent (unlike)
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleVote(int recipeId, string? returnUrl = null){
@@ -121,7 +114,6 @@ public class RecipesController : Controller{
         return RedirectToAction(nameof(Show), new { id = recipeId });
     }
 
-    // GET: /Recipes/Show/5
     [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> Show(int id){
@@ -152,14 +144,12 @@ public class RecipesController : Controller{
         return View(recipe);
     }
 
-    // GET: /Recipes/New
     [HttpGet]
     public async Task<IActionResult> New(){
         await LoadCategoriesAsync();
         return View(new Recipe());
     }
 
-    // POST: /Recipes/New
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> New(Recipe recipe, IFormFile? imageFile, IFormFile? videoFile){
@@ -204,7 +194,6 @@ public class RecipesController : Controller{
         return View(recipe);
     }
 
-    // GET: /Recipes/Edit/5
     [HttpGet]
     public async Task<IActionResult> Edit(int id){
         var recipe = await db.Recipes.FindAsync(id);
@@ -220,7 +209,6 @@ public class RecipesController : Controller{
         return View(recipe);
     }
 
-    // POST: /Recipes/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Recipe requestRecipe, IFormFile? imageFile, IFormFile? videoFile){
@@ -274,7 +262,6 @@ public class RecipesController : Controller{
         return View(requestRecipe);
     }
 
-    // POST: /Recipes/Delete/5
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id){
@@ -290,8 +277,6 @@ public class RecipesController : Controller{
         TempData["message"] = "The recipe has been deleted!";
         return RedirectToAction(nameof(Index));
     }
-
-    // --- Private helper methods ---
 
     private static readonly string[] AllowedImageExtensions = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
     private static readonly string[] AllowedVideoExtensions = [".mp4", ".webm", ".ogg"];

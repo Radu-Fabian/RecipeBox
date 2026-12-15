@@ -13,7 +13,7 @@
 <div class="container mt-4" style="max-width: 800px;">
     <h2 class="mb-4">Add a New Recipe</h2>
 
-    <form id="recipe-form" method="post" asp-controller="Recipes" asp-action="New" enctype="multipart/form-data" class="card p-4 shadow-sm">
+    <form id="recipe-form" method="post" asp-controller="Recipes" asp-action="New" enctype="multipart/form-data" class="card p-4">
         <p class="text-muted small mb-3">
             Fields marked with <span class="text-danger">*</span> are required.
         </p>
@@ -144,7 +144,7 @@
 
         <!-- 7. Action buttons -->
         <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-success">Publish Recipe</button>
+            <button type="submit" class="btn btn-primary">Publish Recipe</button>
             <a asp-controller="Recipes" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
         </div>
     </form>

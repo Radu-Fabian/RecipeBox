@@ -28,7 +28,6 @@ public class UserProfileViewModel
         }
     }
 
-    // Extension points for upcoming features
     public IReadOnlyList<Recipe> PostedRecipes { get; set; } = Array.Empty<Recipe>();
     public IReadOnlyList<Collection> SavedCollections { get; set; } = Array.Empty<Collection>();
 

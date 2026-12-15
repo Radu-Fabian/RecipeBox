@@ -12,11 +12,9 @@ public class Comment
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
-    // FK to Recipe
     public int RecipeId { get; set; }
     public Recipe? Recipe { get; set; }
 
-    // FK to ApplicationUser
     [StringLength(450, ErrorMessage = "Max text length is 450 characters.")]
     public string UserId { get; set; } = string.Empty;
     public ApplicationUser? User { get; set; }

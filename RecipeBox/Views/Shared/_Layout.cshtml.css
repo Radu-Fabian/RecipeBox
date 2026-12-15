@@ -8,30 +8,34 @@ a.navbar-brand {
 }
 
 a {
-  color: #0077cc;
+  color: var(--rb-accent, #577590);
+}
+
+a:hover {
+  color: var(--rb-accent-hover, #435B72);
 }
 
 .btn-primary {
-  color: #fff;
-  background-color: #1b6ec2;
-  border-color: #1861ac;
+  color: var(--rb-on-accent, #FFFFFF);
+  background-color: var(--rb-accent, #577590);
+  border-color: var(--rb-accent, #577590);
 }
 
 .nav-pills .nav-link.active, .nav-pills .show > .nav-link {
-  color: #fff;
-  background-color: #1b6ec2;
-  border-color: #1861ac;
+  color: var(--rb-on-accent, #FFFFFF);
+  background-color: var(--rb-accent, #577590);
+  border-color: var(--rb-accent, #577590);
 }
 
 .border-top {
-  border-top: 1px solid #e5e5e5;
+  border-top: 1px solid var(--rb-border, #E1E7EC);
 }
 .border-bottom {
-  border-bottom: 1px solid #e5e5e5;
+  border-bottom: 1px solid var(--rb-border, #E1E7EC);
 }
 
 .box-shadow {
-  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
+  box-shadow: none;
 }
 
 button.accept-policy {

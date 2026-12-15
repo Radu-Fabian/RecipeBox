@@ -9,7 +9,7 @@
     var likeWord = likesCount == 1 ? "like" : "likes";
 }
 
-<div class="card recipe-card h-100 shadow-sm position-relative">
+<div class="card recipe-card h-100 position-relative">
     <!-- Recipe image or fallback placeholder -->
     @if (!string.IsNullOrWhiteSpace(recipe.ImageUrl))
     {
@@ -17,7 +17,7 @@
     }
     else
     {
-        <div class="bg-light text-secondary d-flex align-items-center justify-content-center recipe-card-img">
+        <div class="recipe-card-placeholder d-flex align-items-center justify-content-center recipe-card-img">
             No image
         </div>
     }
@@ -26,7 +26,7 @@
         @if (!string.IsNullOrWhiteSpace(recipe.Category?.Name))
         {
             <div class="mb-2">
-                <span class="badge bg-secondary">@recipe.Category.Name</span>
+                <span class="badge badge-category">@recipe.Category.Name</span>
             </div>
         }
 
@@ -44,17 +44,17 @@
             <p class="card-text text-muted small recipe-card-description mb-3">@recipe.Description</p>
         }
 
-        <div class="mt-auto">
+        <div class="mt-auto tabular-nums small">
             <p class="card-text text-muted mb-1">
-                Prep time: <strong>@recipe.PrepTimeMinutes min</strong>
+                Prep time: <strong class="text-dark">@recipe.PrepTimeMinutes min</strong>
             </p>
             <p class="card-text text-muted mb-0">
-                Servings: <strong>@recipe.Servings</strong>
+                Servings: <strong class="text-dark">@recipe.Servings</strong>
             </p>
         </div>
     </div>
 
-    <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+    <div class="card-footer recipe-card-footer d-flex justify-content-between align-items-center">
         <div class="recipe-card-action">
             @if (isAuthenticated)
             {

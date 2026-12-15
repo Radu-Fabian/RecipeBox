@@ -1,26 +1,33 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @using RecipeBox.Models
 @inject SignInManager<ApplicationUser> SignInManager
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString();
+    var isProfileActive = string.Equals(currentController, "ApplicationUser", StringComparison.OrdinalIgnoreCase);
+    var isRegisterActive = string.Equals(currentPage, "/Account/Register", StringComparison.OrdinalIgnoreCase);
+    var isLoginActive = string.Equals(currentPage, "/Account/Login", StringComparison.OrdinalIgnoreCase);
+}
 
 <ul class="navbar-nav">
 @if (SignInManager.IsSignedIn(User))
 {
     <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="" asp-controller="ApplicationUser" asp-action="Index">Profile</a>
+        <a class="nav-link @(isProfileActive ? "active" : string.Empty)" asp-area="" asp-controller="ApplicationUser" asp-action="Index">Profile</a>
     </li>
     <li class="nav-item">
-        <form  class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button  type="submit" class="nav-link btn btn-link text-dark">Logout</button>
+        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+            <button type="submit" class="nav-link btn btn-link">Logout</button>
         </form>
     </li>
 }
 else
 {
     <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Register</a>
+        <a class="nav-link @(isRegisterActive ? "active" : string.Empty)" asp-area="Identity" asp-page="/Account/Register">Register</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Login</a>
+        <a class="nav-link @(isLoginActive ? "active" : string.Empty)" asp-area="Identity" asp-page="/Account/Login">Login</a>
     </li>
 }
 </ul>

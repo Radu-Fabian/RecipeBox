@@ -20,8 +20,6 @@ public class CommentsController : Controller
         _userManager = userManager;
     }
 
-    // POST: /Comments/New
-    // Formularul se afla direct in pagina retetei (Views/Recipes/Show.cshtml)
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> New(Comment comment)
@@ -48,7 +46,6 @@ public class CommentsController : Controller
         return RedirectToAction("Show", "Recipes", new { id = comment.RecipeId });
     }
 
-    // GET: /Comments/Edit/5
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
@@ -63,8 +60,6 @@ public class CommentsController : Controller
         return View(comment);
     }
 
-    // POST: /Comments/Edit/5
-    // Salveaza noul continut al comentariului
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Comment requestComment)
@@ -94,14 +89,11 @@ public class CommentsController : Controller
             return RedirectToAction("Show", "Recipes", new { id = comment.RecipeId });
         }
 
-        // Pastram Id si RecipeId pe obiectul intors in View in caz ca re-randam formularul
         requestComment.Id = comment.Id;
         requestComment.RecipeId = comment.RecipeId;
         return View(requestComment);
     }
 
-    // POST: /Comments/Delete/5
-    // Sterge comentariul (permis autorului sau administratorului)
     [HttpPost]
     public async Task<IActionResult> Delete(int id)
     {

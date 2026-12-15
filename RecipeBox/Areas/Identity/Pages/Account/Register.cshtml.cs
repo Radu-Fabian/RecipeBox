@@ -38,12 +38,12 @@ public class RegisterModel : PageModel
 
     public class InputModel
     {
-        [Required(ErrorMessage = "Prenumele este obligatoriu.")]
+        [Required(ErrorMessage = "First name is mandatory.")]
         [StringLength(450, ErrorMessage = "Max text length is 450 characters.")]
         [Display(Name = "First Name")]
         public string FirstName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Numele este obligatoriu.")]
+        [Required(ErrorMessage = "Last name is mandatory.")]
         [StringLength(450, ErrorMessage = "Max text length is 450 characters.")]
         [Display(Name = "Last Name")]
         public string LastName { get; set; } = string.Empty;

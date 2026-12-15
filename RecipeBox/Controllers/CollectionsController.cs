@@ -19,13 +19,12 @@ public class CollectionsController : Controller{
         _userManager = userManager;
     }
 
-    // GET: /Collections/Index sau /Collections/Index?ownerId=xyz
     [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> Index(string? ownerId){
         if( string.IsNullOrEmpty(ownerId) ){
             if( LoggedUserId is null )
-                return Challenge(); // Redirectioneaza catre Login
+                return Challenge(); 
 
             return RedirectToAction("Index", "ApplicationUser", new { tab = "saved" });
         }
@@ -40,7 +39,6 @@ public class CollectionsController : Controller{
         return RedirectToAction("Show", "ApplicationUser", new { id = ownerId, tab = "saved" });
     }
 
-    // GET: /Collections/Show/5
     [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> Show(int id){
@@ -68,13 +66,11 @@ public class CollectionsController : Controller{
         return View(collection);
     }
 
-    // GET: /Collections/New
     [HttpGet]
     public IActionResult New(){
         return View();
     }
 
-    // POST: /Collections/New
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> New(Collection collection){
@@ -92,7 +88,6 @@ public class CollectionsController : Controller{
         return View(collection);
     }
 
-    // GET: /Collections/Edit/5
     [HttpGet]
     public async Task<IActionResult> Edit(int id){
         var collection = await db.Collections.FindAsync(id);
@@ -107,7 +102,6 @@ public class CollectionsController : Controller{
         return View(collection);
     }
 
-    // POST: /Collections/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Collection requestCollection){
@@ -134,7 +128,6 @@ public class CollectionsController : Controller{
         return View(requestCollection);
     }
 
-    // POST: /Collections/Delete/5
     [HttpPost]
     public async Task<IActionResult> Delete(int id){
         var collection = await db.Collections.FindAsync(id);
@@ -152,7 +145,6 @@ public class CollectionsController : Controller{
         return RedirectToAction("Index", "ApplicationUser", new { tab = "saved" });
     }
 
-    // POST: /Collections/AddRecipe
     [HttpPost]
     public async Task<IActionResult> AddRecipe(int collectionId, int recipeId){
         var collection = await db.Collections.FindAsync(collectionId);
@@ -178,7 +170,6 @@ public class CollectionsController : Controller{
         return RedirectToAction("Show", "Recipes", new { id = recipeId });
     }
 
-    // POST: /Collections/RemoveRecipe
     [HttpPost]
     public async Task<IActionResult> RemoveRecipe(int collectionId, int recipeId){
         var collection = await db.Collections.FindAsync(collectionId);

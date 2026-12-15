@@ -8,7 +8,7 @@
     <div class="row g-4 align-items-start">
         <!-- Left Vertical Profile Sidebar -->
         <aside class="col-12 col-lg-4 col-xl-3 profile-sidebar">
-            <div class="card shadow-sm profile-sidebar-card">
+            <div class="card profile-sidebar-card">
                 <div class="card-body p-4">
                     <div class="d-flex align-items-center gap-3 d-lg-block mb-3">
                         <div class="flex-shrink-0 mb-lg-3">
@@ -33,7 +33,7 @@
                             </h1>
                             @if (Model.IsOwnProfile)
                             {
-                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">My Profile</span>
+                                <span class="badge badge-accent-soft">My Profile</span>
                             }
                         </div>
                     </div>
@@ -65,7 +65,7 @@
                             </a>
                             <a asp-area="Identity"
                                asp-page="/Account/Manage/Index"
-                               class="btn btn-outline-primary btn-sm">
+                               class="btn btn-outline-secondary btn-sm">
                                 Manage Account
                             </a>
                         </div>
@@ -74,7 +74,7 @@
                     <hr class="my-3" />
 
                     <!-- Profile Stats -->
-                    <div class="d-flex flex-wrap flex-lg-column gap-2 small text-muted profile-stats">
+                    <div class="d-flex flex-wrap flex-lg-column gap-2 small text-muted profile-stats tabular-nums">
                         <div class="d-flex align-items-center gap-2">
                             <span class="fw-semibold text-dark">@Model.PostedRecipes.Count</span>
                             <span>@(Model.PostedRecipes.Count == 1 ? "Posted Recipe" : "Posted Recipes")</span>
@@ -102,7 +102,7 @@
                             aria-controls="posted-recipes-pane"
                             aria-selected="@(!isSavedTabActive ? "true" : "false")">
                         Posted Recipes
-                        <span class="badge rounded-pill text-bg-secondary ms-1">@Model.PostedRecipes.Count</span>
+                        <span class="badge rounded-pill badge-neutral tabular-nums ms-1">@Model.PostedRecipes.Count</span>
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
@@ -115,7 +115,7 @@
                             aria-controls="saved-recipes-pane"
                             aria-selected="@(isSavedTabActive ? "true" : "false")">
                         Saved Collections
-                        <span class="badge rounded-pill text-bg-secondary ms-1">@Model.SavedCollections.Count</span>
+                        <span class="badge rounded-pill badge-neutral tabular-nums ms-1">@Model.SavedCollections.Count</span>
                     </button>
                 </li>
             </ul>

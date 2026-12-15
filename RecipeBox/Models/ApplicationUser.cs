@@ -31,7 +31,6 @@ public class ApplicationUser : IdentityUser
         }
     }
 
-    // Proprietăți de navigare (relații 1-la-N)
     public ICollection<Recipe> Recipes { get; set; } = new List<Recipe>();
     public ICollection<Comment> Comments { get; set; } = new List<Comment>();
     public ICollection<Vote> Votes { get; set; } = new List<Vote>();

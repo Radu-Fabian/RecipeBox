@@ -2,7 +2,7 @@
 
 @if (Model.SavedCollections.Count == 0)
 {
-    <div class="card border-0 bg-light">
+    <div class="card surface-card">
         <div class="card-body text-center py-5">
             <h3 class="h5 mb-2">No Saved Recipes Yet</h3>
             <p class="text-muted mb-0">
@@ -12,7 +12,7 @@
             </p>
             @if (Model.IsOwnProfile)
             {
-                <a asp-controller="Collections" asp-action="New" class="btn btn-success btn-sm mt-3">
+                <a asp-controller="Collections" asp-action="New" class="btn btn-primary btn-sm mt-3">
                     + New Collection
                 </a>
             }
@@ -25,7 +25,7 @@ else
         @if (Model.IsOwnProfile || Model.SavedCollections.Count > 1)
         {
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                <span class="text-muted small">
+                <span class="text-muted small tabular-nums">
                     @Model.SavedCollections.Count @(Model.SavedCollections.Count == 1 ? "collection" : "collections")
                 </span>
                 <div class="d-flex align-items-center gap-2">
@@ -39,7 +39,7 @@ else
                     }
                     @if (Model.IsOwnProfile)
                     {
-                        <a asp-controller="Collections" asp-action="New" class="btn btn-success btn-sm">
+                        <a asp-controller="Collections" asp-action="New" class="btn btn-primary btn-sm">
                             + New Collection
                         </a>
                     }
@@ -56,7 +56,7 @@ else
                     .ToList();
                 var collapseId = $"saved-collection-{collection.Id}";
 
-                <div class="card shadow-sm saved-collection-card">
+                <div class="card saved-collection-card">
                     <div class="card-header bg-white border-0 p-0 d-flex align-items-stretch saved-collection-header">
                         <h3 class="flex-grow-1 min-w-0 mb-0 fs-6 fw-normal">
                             <button type="button"
@@ -69,16 +69,16 @@ else
                                     <span class="h5 mb-0 text-break">@collection.Name</span>
                                     @if (collection.IsPublic)
                                     {
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Public</span>
+                                        <span class="badge badge-accent-soft">Public</span>
                                     }
                                     else if (Model.IsOwnProfile)
                                     {
-                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Private</span>
+                                        <span class="badge badge-neutral">Private</span>
                                     }
                                 </span>
 
                                 <span class="d-flex align-items-center gap-2 flex-shrink-0">
-                                    <span class="text-muted small">@recipes.Count @(recipes.Count == 1 ? "recipe" : "recipes")</span>
+                                    <span class="text-muted small tabular-nums">@recipes.Count @(recipes.Count == 1 ? "recipe" : "recipes")</span>
                                     <svg class="saved-collection-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                                         <path d="M3.5 6L8 10.5L12.5 6"
                                               stroke="currentColor"

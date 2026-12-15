@@ -56,7 +56,6 @@ public class Recipe : IValidatableObject{
     public bool IsLikedBy(string? userId) =>
         !string.IsNullOrEmpty(userId) && (Votes?.Any(v => v.UserId == userId) ?? false);
 
-    // Automatic validation for the ingredients list (invoked with ModelState.IsValid)
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext){
         if( Ingredients is null || !Ingredients.Any(i => !string.IsNullOrWhiteSpace(i)) ){
             yield return new ValidationResult(

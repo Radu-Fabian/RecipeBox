@@ -24,7 +24,7 @@
 
     @if (Model.Count == 0)
     {
-        <div class="card shadow-sm border-0 bg-light">
+        <div class="card surface-card">
             <div class="card-body text-center py-5">
                 <h2 class="h5 mb-2">No Categories Found</h2>
                 <p class="text-muted mb-3">Create your first recipe category to get started.</p>
@@ -36,7 +36,7 @@
     }
     else
     {
-        <div class="card shadow-sm border-0">
+        <div class="card">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
@@ -52,7 +52,7 @@
                             <tr>
                                 <td class="ps-4 fw-medium">@category.Name</td>
                                 <td>
-                                    <span class="badge rounded-pill text-bg-light border">
+                                    <span class="badge rounded-pill badge-neutral tabular-nums">
                                         @category.RecipeCount @(category.RecipeCount == 1 ? "recipe" : "recipes")
                                     </span>
                                 </td>
