@@ -1,8 +1,10 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using RecipeBox.Data;
 using RecipeBox.Models;
@@ -153,43 +155,61 @@ public class RecipesController : Controller{
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> New(Recipe recipe, IFormFile? imageFile, IFormFile? videoFile){
-        recipe.UserId = LoggedUserId!;
-        recipe.CreatedAt = DateTime.Now;
-
         await ValidateRecipeSubmissionAsync(recipe);
 
         bool hasImageFile = imageFile is not null && imageFile.Length > 0;
-        if( hasImageFile && !IsAllowedMediaFile(imageFile!, AllowedImageExtensions) )
-            ModelState.AddModelError(nameof(recipe.ImageUrl), "Invalid image format (accepted: jpg, png, webp, gif).");
-
-        bool hasVideoFile = videoFile is not null && videoFile.Length > 0;
-        if( hasVideoFile && !IsAllowedMediaFile(videoFile!, AllowedVideoExtensions) )
-            ModelState.AddModelError(nameof(recipe.VideoUrl), "Invalid video format (accepted: mp4, webm, ogg).");
-
-        if( ModelState.IsValid ){
-            if( hasImageFile )
-                recipe.ImageUrl = await SaveMediaFileAsync(imageFile!, "images", AllowedImageExtensions);
-
-            if( hasVideoFile )
-                recipe.VideoUrl = await SaveMediaFileAsync(videoFile!, "videos", AllowedVideoExtensions);
-            else if( !string.IsNullOrWhiteSpace(recipe.VideoUrl) )
-                recipe.VideoUrl = NormalizeVideoUrl(recipe.VideoUrl);
-            else
-                recipe.VideoUrl = null;
-
-            recipe.Title = recipe.Title.Trim();
-            recipe.Description = recipe.Description.Trim();
-            recipe.Ingredients = recipe.Ingredients
-                .Where(i => !string.IsNullOrWhiteSpace(i))
-                .Select(i => i.Trim())
-                .ToList();
-
-            db.Recipes.Add(recipe);
-            await db.SaveChangesAsync();
-            TempData["message"] = "The recipe has been published!";
-            return RedirectToAction(nameof(Show), new { id = recipe.Id });
+        if( hasImageFile ){
+            if( !IsAllowedMediaFile(imageFile!, AllowedImageExtensions) )
+                ModelState.AddModelError(nameof(recipe.ImageUrl), "Invalid image format (accepted: jpg, png, webp, gif).");
+            else if( imageFile!.Length > MaxImageSizeBytes )
+                ModelState.AddModelError(nameof(recipe.ImageUrl), "Image file size cannot exceed 10 MB.");
         }
 
+        bool hasVideoFile = videoFile is not null && videoFile.Length > 0;
+        string? normalizedVideoUrl = null;
+        if( hasVideoFile ){
+            if( !IsAllowedMediaFile(videoFile!, AllowedVideoExtensions) )
+                ModelState.AddModelError(nameof(recipe.VideoUrl), "Invalid video format (accepted: mp4, webm, ogg).");
+            else if( videoFile!.Length > MaxVideoSizeBytes )
+                ModelState.AddModelError(nameof(recipe.VideoUrl), "Video file size cannot exceed 25 MB.");
+        }
+        else if( !string.IsNullOrWhiteSpace(recipe.VideoUrl) ){
+            if( !TryNormalizeVideoUrl(recipe.VideoUrl, existingLocalVideoUrl: null, out normalizedVideoUrl) )
+                ModelState.AddModelError(nameof(recipe.VideoUrl), "Please provide a valid YouTube link or upload a video file.");
+        }
+
+        if( ModelState.IsValid ){
+            string? savedImageUrl = hasImageFile
+                ? await SaveMediaFileAsync(imageFile!, "images", AllowedImageExtensions)
+                : null;
+
+            string? savedVideoUrl = hasVideoFile
+                ? await SaveMediaFileAsync(videoFile!, "videos", AllowedVideoExtensions)
+                : normalizedVideoUrl;
+
+            var newRecipe = new Recipe{
+                UserId = LoggedUserId!,
+                Title = recipe.Title.Trim(),
+                Description = recipe.Description.Trim(),
+                Ingredients = recipe.Ingredients
+                    .Where(i => !string.IsNullOrWhiteSpace(i))
+                    .Select(i => i.Trim())
+                    .ToList(),
+                PrepTimeMinutes = recipe.PrepTimeMinutes,
+                Servings = recipe.Servings,
+                CategoryId = recipe.CategoryId,
+                ImageUrl = savedImageUrl,
+                VideoUrl = savedVideoUrl,
+                CreatedAt = DateTime.Now
+            };
+
+            db.Recipes.Add(newRecipe);
+            await db.SaveChangesAsync();
+            TempData["message"] = "The recipe has been published!";
+            return RedirectToAction(nameof(Show), new { id = newRecipe.Id });
+        }
+
+        recipe.ImageUrl = null;
         await LoadCategoriesAsync(recipe.CategoryId);
         return View(recipe);
     }
@@ -224,12 +244,25 @@ public class RecipesController : Controller{
         await ValidateRecipeSubmissionAsync(requestRecipe);
 
         bool hasImageFile = imageFile is not null && imageFile.Length > 0;
-        if( hasImageFile && !IsAllowedMediaFile(imageFile!, AllowedImageExtensions) )
-            ModelState.AddModelError(nameof(requestRecipe.ImageUrl), "Invalid image format (accepted: jpg, png, webp, gif).");
+        if( hasImageFile ){
+            if( !IsAllowedMediaFile(imageFile!, AllowedImageExtensions) )
+                ModelState.AddModelError(nameof(requestRecipe.ImageUrl), "Invalid image format (accepted: jpg, png, webp, gif).");
+            else if( imageFile!.Length > MaxImageSizeBytes )
+                ModelState.AddModelError(nameof(requestRecipe.ImageUrl), "Image file size cannot exceed 10 MB.");
+        }
 
         bool hasVideoFile = videoFile is not null && videoFile.Length > 0;
-        if( hasVideoFile && !IsAllowedMediaFile(videoFile!, AllowedVideoExtensions) )
-            ModelState.AddModelError(nameof(requestRecipe.VideoUrl), "Invalid video format (accepted: mp4, webm, ogg).");
+        string? normalizedVideoUrl = null;
+        if( hasVideoFile ){
+            if( !IsAllowedMediaFile(videoFile!, AllowedVideoExtensions) )
+                ModelState.AddModelError(nameof(requestRecipe.VideoUrl), "Invalid video format (accepted: mp4, webm, ogg).");
+            else if( videoFile!.Length > MaxVideoSizeBytes )
+                ModelState.AddModelError(nameof(requestRecipe.VideoUrl), "Video file size cannot exceed 25 MB.");
+        }
+        else if( !string.IsNullOrWhiteSpace(requestRecipe.VideoUrl) ){
+            if( !TryNormalizeVideoUrl(requestRecipe.VideoUrl, existingLocalVideoUrl: recipe.VideoUrl, out normalizedVideoUrl) )
+                ModelState.AddModelError(nameof(requestRecipe.VideoUrl), "Please provide a valid YouTube link or upload a video file.");
+        }
 
         if( ModelState.IsValid ){
             if( hasImageFile )
@@ -238,9 +271,7 @@ public class RecipesController : Controller{
             if( hasVideoFile )
                 recipe.VideoUrl = await SaveMediaFileAsync(videoFile!, "videos", AllowedVideoExtensions);
             else
-                recipe.VideoUrl = string.IsNullOrWhiteSpace(requestRecipe.VideoUrl)
-                    ? null
-                    : NormalizeVideoUrl(requestRecipe.VideoUrl);
+                recipe.VideoUrl = normalizedVideoUrl;
 
             recipe.Title = requestRecipe.Title.Trim();
             recipe.Description = requestRecipe.Description.Trim();
@@ -257,6 +288,7 @@ public class RecipesController : Controller{
             return RedirectToAction(nameof(Show), new { id = recipe.Id });
         }
 
+        requestRecipe.Id = recipe.Id;
         requestRecipe.ImageUrl = recipe.ImageUrl;
         await LoadCategoriesAsync(requestRecipe.CategoryId);
         return View(requestRecipe);
@@ -280,6 +312,9 @@ public class RecipesController : Controller{
 
     private static readonly string[] AllowedImageExtensions = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
     private static readonly string[] AllowedVideoExtensions = [".mp4", ".webm", ".ogg"];
+    private const long MaxImageSizeBytes = 10 * 1024 * 1024;
+    private const long MaxVideoSizeBytes = 25 * 1024 * 1024;
+    private static readonly Regex YouTubeVideoIdRegex = new(@"^[A-Za-z0-9_-]{11}$", RegexOptions.Compiled);
 
     private bool IsRecipeAuthor(Recipe recipe) =>
         !string.IsNullOrEmpty(LoggedUserId) &&
@@ -384,19 +419,50 @@ public class RecipesController : Controller{
         return $"/{folderName}/{fileName}";
     }
 
-    private string NormalizeVideoUrl(string url){
-        url = url.Trim();
+    private static bool TryNormalizeVideoUrl(string rawUrl, string? existingLocalVideoUrl, out string? normalizedUrl){
+        normalizedUrl = null;
+        var trimmed = rawUrl.Trim();
+        if( string.IsNullOrEmpty(trimmed) )
+            return true;
 
-        if( url.Contains("youtube.com/watch?v=") ){
-            var videoId = url.Split("watch?v=")[1].Split('&')[0];
-            return $"https://www.youtube.com/embed/{videoId}";
+        if( !string.IsNullOrEmpty(existingLocalVideoUrl) &&
+            existingLocalVideoUrl.StartsWith("/videos/", StringComparison.Ordinal) &&
+            string.Equals(trimmed, existingLocalVideoUrl, StringComparison.Ordinal) ){
+            normalizedUrl = existingLocalVideoUrl;
+            return true;
         }
 
-        if( url.Contains("youtu.be/") ){
-            var videoId = url.Split("youtu.be/")[1].Split('?')[0];
-            return $"https://www.youtube.com/embed/{videoId}";
+        if( !Uri.TryCreate(trimmed, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp) ){
+            return false;
         }
 
-        return url;
+        var host = uri.Host.ToLowerInvariant();
+        string? videoId = null;
+
+        if( host == "youtu.be" ){
+            var segments = uri.AbsolutePath.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if( segments.Length >= 1 )
+                videoId = segments[0];
+        }
+        else if( host is "youtube.com" or "www.youtube.com" or "m.youtube.com" or "youtube-nocookie.com" or "www.youtube-nocookie.com" ){
+            var segments = uri.AbsolutePath.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if( segments.Length == 1 && string.Equals(segments[0], "watch", StringComparison.OrdinalIgnoreCase) ){
+                var query = QueryHelpers.ParseQuery(uri.Query);
+                if( query.TryGetValue("v", out var vValues) )
+                    videoId = vValues.FirstOrDefault();
+            }
+            else if( segments.Length >= 2 &&
+                     (string.Equals(segments[0], "embed", StringComparison.OrdinalIgnoreCase) ||
+                      string.Equals(segments[0], "shorts", StringComparison.OrdinalIgnoreCase)) ){
+                videoId = segments[1];
+            }
+        }
+
+        if( string.IsNullOrEmpty(videoId) || !YouTubeVideoIdRegex.IsMatch(videoId) )
+            return false;
+
+        normalizedUrl = $"https://www.youtube.com/embed/{videoId}";
+        return true;
     }
 }

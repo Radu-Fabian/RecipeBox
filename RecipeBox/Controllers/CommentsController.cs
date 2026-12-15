@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using RecipeBox.Data;
 using RecipeBox.Models;
 
@@ -24,12 +25,14 @@ public class CommentsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> New(Comment comment)
     {
-        comment.UserId = _userManager.GetUserId(User)!;
-        comment.CreatedAt = DateTime.Now;
-        comment.Content = comment.Content?.Trim() ?? string.Empty;
+        bool recipeExists = await db.Recipes.AnyAsync(r => r.Id == comment.RecipeId);
+        if (!recipeExists)
+            return NotFound();
+
+        var trimmedContent = comment.Content?.Trim() ?? string.Empty;
         ModelState.Remove(nameof(Comment.UserId));
 
-        if (string.IsNullOrWhiteSpace(comment.Content) &&
+        if (string.IsNullOrWhiteSpace(trimmedContent) &&
             !(ModelState.TryGetValue(nameof(Comment.Content), out var contentEntry) && contentEntry.Errors.Count > 0))
         {
             ModelState.AddModelError(nameof(Comment.Content), "Comment content is required.");
@@ -37,12 +40,27 @@ public class CommentsController : Controller
 
         if (ModelState.IsValid)
         {
-            db.Comments.Add(comment);
+            var newComment = new Comment
+            {
+                RecipeId = comment.RecipeId,
+                UserId = _userManager.GetUserId(User)!,
+                Content = trimmedContent,
+                CreatedAt = DateTime.Now
+            };
+
+            db.Comments.Add(newComment);
             await db.SaveChangesAsync();
             TempData["message"] = "The comment has been added!";
         }
         else
-            TempData["message"] = "Comment content is required!";
+        {
+            var firstError = ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .FirstOrDefault(m => !string.IsNullOrWhiteSpace(m));
+            TempData["message"] = firstError ?? "Comment content is required.";
+        }
+
         return RedirectToAction("Show", "Recipes", new { id = comment.RecipeId });
     }
 
@@ -95,6 +113,7 @@ public class CommentsController : Controller
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
         var comment = await db.Comments.FindAsync(id);
@@ -103,7 +122,7 @@ public class CommentsController : Controller
             return NotFound();
         
         var currentUserId = _userManager.GetUserId(User);
-        if (comment.UserId != currentUserId && !User.IsInRole("Admin")) {
+        if (comment.UserId != currentUserId && !User.IsInRole(Roles.Admin)) {
             TempData["message"] = "You do not have permission to delete this comment!";
             return RedirectToAction("Show", "Recipes", new { id = comment.RecipeId });
         }

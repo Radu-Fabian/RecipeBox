@@ -56,7 +56,8 @@ public class CollectionsController : Controller{
             return NotFound();
 
         bool isOwner = (collection.UserId == LoggedUserId);
-        if( !collection.IsPublic && !isOwner ){
+        bool isAdmin = User.IsInRole(Roles.Admin);
+        if( !collection.IsPublic && !isOwner && !isAdmin ){
             TempData["message"] = "This collection is private!";
             return RedirectToAction("Index", "Recipes");
         }
@@ -129,23 +130,36 @@ public class CollectionsController : Controller{
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id){
-        var collection = await db.Collections.FindAsync(id);
+        var collection = await db.Collections
+            .Include(c => c.CollectionRecipes)
+            .FirstOrDefaultAsync(c => c.Id == id);
         if( collection is null )
             return NotFound();
 
-        if( collection.UserId != LoggedUserId ){
+        bool isOwner = collection.UserId == LoggedUserId;
+        if( !isOwner && !User.IsInRole(Roles.Admin) ){
             TempData["message"] = "You do not have permission to delete this collection!";
             return RedirectToAction("Index", "ApplicationUser", new { tab = "saved" });
         }
 
+        var ownerId = collection.UserId;
+        if( collection.CollectionRecipes.Count > 0 )
+            db.CollectionRecipes.RemoveRange(collection.CollectionRecipes);
+
         db.Collections.Remove(collection);
         await db.SaveChangesAsync();
         TempData["message"] = "The collection has been deleted!";
-        return RedirectToAction("Index", "ApplicationUser", new { tab = "saved" });
+
+        if( isOwner )
+            return RedirectToAction("Index", "ApplicationUser", new { tab = "saved" });
+
+        return RedirectToAction("Show", "ApplicationUser", new { id = ownerId, tab = "saved" });
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddRecipe(int collectionId, int recipeId){
         var collection = await db.Collections.FindAsync(collectionId);
         var recipe = await db.Recipes.FindAsync(recipeId);
@@ -171,6 +185,7 @@ public class CollectionsController : Controller{
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> RemoveRecipe(int collectionId, int recipeId){
         var collection = await db.Collections.FindAsync(collectionId);
         if( collection is null )

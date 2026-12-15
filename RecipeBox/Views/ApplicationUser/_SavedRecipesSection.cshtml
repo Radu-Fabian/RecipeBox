@@ -8,7 +8,9 @@
             <p class="text-muted mb-0">
                 @(Model.IsOwnProfile
                     ? "Recipes you save into your public or private collections will appear here."
-                    : "This user has no public saved recipe collections to display.")
+                    : User.IsInRole(Roles.Admin)
+                        ? "This user has no saved recipe collections to display."
+                        : "This user has no public saved recipe collections to display.")
             </p>
             @if (Model.IsOwnProfile)
             {
@@ -71,7 +73,7 @@ else
                                     {
                                         <span class="badge badge-accent-soft">Public</span>
                                     }
-                                    else if (Model.IsOwnProfile)
+                                    else if (Model.IsOwnProfile || User.IsInRole(Roles.Admin))
                                     {
                                         <span class="badge badge-neutral">Private</span>
                                     }

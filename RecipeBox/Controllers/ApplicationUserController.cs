@@ -208,7 +208,7 @@ public class ApplicationUserController : Controller
                     .ThenInclude(r => r!.Votes)
             .Where(c => c.UserId == user.Id);
 
-        if (!isOwnProfile)
+        if (!isOwnProfile && !User.IsInRole(Roles.Admin))
         {
             collectionsQuery = collectionsQuery.Where(c => c.IsPublic);
         }

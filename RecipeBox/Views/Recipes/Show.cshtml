@@ -52,15 +52,18 @@
     @if( !string.IsNullOrEmpty(Model.VideoUrl) ){
         <div class="mb-4">
             <h5>Video Presentation</h5>
-            @if( Model.VideoUrl.StartsWith("/videos/") ){
+            @if( Model.VideoUrl.StartsWith("/videos/", StringComparison.Ordinal) ){
                 <video controls class="w-100 rounded border" style="max-height: 450px;">
                     <source src="@Model.VideoUrl" />
                     Your browser does not support video playback.
                 </video>
             }
-            else{
+            else if( Model.VideoUrl.StartsWith("https://www.youtube.com/embed/", StringComparison.OrdinalIgnoreCase) ||
+                     Model.VideoUrl.StartsWith("https://www.youtube-nocookie.com/embed/", StringComparison.OrdinalIgnoreCase) ){
                 <div class="ratio ratio-16x9">
-                    <iframe src="@Model.VideoUrl" title="@Model.Title" allowfullscreen></iframe>
+                    <iframe src="@Model.VideoUrl" title="@Model.Title"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allowfullscreen></iframe>
                 </div>
             }
         </div>

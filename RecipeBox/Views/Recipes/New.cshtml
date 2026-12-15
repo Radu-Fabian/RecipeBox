@@ -124,6 +124,7 @@
         <div class="mb-3">
             <label for="imageFile" class="form-label fw-bold">Recipe Image (optional)</label>
             <input type="file" name="imageFile" id="imageFile" accept=".jpg,.jpeg,.png,.webp,.gif" class="form-control" />
+            <div class="form-text">Accepted formats: JPG, PNG, WebP, GIF (max 10 MB).</div>
             <span asp-validation-for="ImageUrl" class="text-danger"></span>
         </div>
 
@@ -131,6 +132,7 @@
             <div class="col-md-6">
                 <label for="videoFile" class="form-label fw-bold">Upload Video File (optional)</label>
                 <input type="file" name="videoFile" id="videoFile" accept=".mp4,.webm,.ogg" class="form-control" />
+                <div class="form-text">Accepted formats: MP4, WebM, OGG (max 25 MB).</div>
             </div>
 
             <div class="col-md-6">
